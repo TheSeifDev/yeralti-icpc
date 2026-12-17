@@ -1,38 +1,48 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — Yeraltı Judge
 
-## This is NOT the Next.js you know
+Lightweight programming-contest judge: fair queue, isolated execution (isolate), live status, ICPC scoreboard, explainable similarity review.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Stack (do not change without the lead's approval)
+TypeScript strict · Next.js App Router (`src/`) · Tailwind · shadcn/ui · lucide-react · PostgreSQL · Drizzle · Zod · separate Node worker · isolate · pnpm · Vitest · Playwright.
+GSAP + Lenis: marketing landing page ONLY.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Mandatory: plan before code
+Before editing anything, reply with this block and wait for approval:
 
-<!-- END:nextjs-agent-rules -->
+    TASK:      <id from docs/07-tasks.md>
+    GOAL:      <one sentence>
+    READ:      <docs and existing files you read>
+    REUSE:     <existing helper / component / library you will use>
+    FILES:     <create / modify, one line each>
+    LOGIC:     <steps, states, edge cases>
+    SECURITY:  <who may call it, input validation, what could leak>
+    TESTS:     <cases you will add>
+    NOT DOING: <out of scope>
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## Library rule
+1. Search the repo first. 2. Platform API. 3. A maintained library already in package.json.
+4. A new library only if it replaces real risk or >30 lines: state name, last release, weekly downloads, licence. Verify it exists on npm; never guess a package name or an API.
+5. Never hand-roll: password hashing, sessions crypto, validation, CSV parsing, ZIP reading, SQL escaping.
 
-## Next.js upgrade reminders
+## Hard rules
+- User code runs ONLY through `src/worker/sandbox.ts` (isolate). Never `exec`/`eval` it in the web process.
+- Spawn processes with `execFile` and an argument array. Never a shell string.
+- Every route handler / server action: `requireRole()` → Zod parse → ownership check → service call.
+- `proxy.ts` redirects are UX, not authorization.
+- Expected outputs, hidden tests, other teams' code and similarity alerts never reach a contestant.
+- DB access only in `src/server/**`; client components never import from it.
+- Every verdict write is guarded by the attempt number.
+- No secrets in code, logs or git. No `dangerouslySetInnerHTML` with user content.
+- No auto-penalty for similarity. UI wording is "needs review", never "cheated".
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Commands
+    pnpm dev        # web
+    pnpm worker     # judge worker (Linux + isolate only; use FAKE_SANDBOX=1 elsewhere, never in production)
+    pnpm db:migrate
+    pnpm check      # tsc --noEmit && eslint && vitest run
 
-<!-- END:nextjs-agent-upgrade -->
+## Definition of done
+`pnpm check` passes · tests for the new logic · loading/empty/error states · docs updated if a contract changed · PR reviewed by one teammate.
 
-<!-- BEGIN:nextjs-agent-feedback -->
-
-## Report Next.js feedback
-
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
-
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
-
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
-
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
-
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
-
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
-
-<!-- END:nextjs-agent-feedback -->
+## Read by topic
+logic → docs/02 · security → docs/03 · tests → docs/04 · style → docs/05 · API → docs/10
