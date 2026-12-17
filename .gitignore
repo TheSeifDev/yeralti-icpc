@@ -1,0 +1,30 @@
+# Environment secrets
+.env*
+!.env.example
+
+# Local runtime / deployment material
+start.sh
+venv/
+.venv/
+chats/
+uploads/
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Next.js template
+node_modules/
+.next/
+out/
+coverage/
+.DS_Store
+*.tsbuildinfo
+.vercel/
+
+# Local judge runtime artifacts
+sandbox/work/
+sandbox/rootfs/
