@@ -1,18 +1,22 @@
-# Skills
+# Agent skills
 
-## Local (in `.claude/skills/`)
-judge-task-planner · judge-secure-api · judge-sandbox · judge-testing · judge-similarity · judge-ui
+## Local skills in `.claude/skills/`
 
-Claude Code reads that folder. For other agents copy it to the folder they use (often `.agents/skills/`).
+`judge-task-planner` · `judge-secure-api` · `judge-sandbox` · `judge-testing` · `judge-similarity` · `judge-ui`
 
-## To download
-اقرا الـ SKILL.md (وأي scripts) قبل التثبيت: skill من مصدر غريب ممكن يشغل أوامر على جهازك.
+Claude Code reads this folder. For other agents, copy the skills into the folder they use, often `.agents/skills/`.
+
+## Installing external skills
+
+Read each `SKILL.md` and any included scripts before installing. A skill from an unknown source may run commands on your machine.
+
 ```bash
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines
 npx skills add anthropics/skills --skill frontend-design
 npx skills add shadcn/ui --skill shadcn
-npx skills add https://github.com/greensock/gsap-skills     # landing only
-npx skills add supabase/agent-skills                        # Postgres practices
+npx skills add https://github.com/greensock/gsap-skills     # landing page only
+npx skills add supabase/agent-skills                        # PostgreSQL practices
 ```
-لو اسم skill اتغير: `npx skills add <owner/repo> --list`.
+
+If a skill name changes, list the available skills with `npx skills add <owner/repo> --list`.

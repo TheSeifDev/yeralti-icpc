@@ -1,25 +1,117 @@
-# Yeraltı Judge — Dev Kit
+# Yeraltı Judge
 
-> مسابقة برمجة تقدر تثق في نتيجتها. · Judge Hackathon 2026 · التسليم 20 ديسمبر
+Yeraltı Judge is an online programming-judge project in development. This repository contains a Next.js starter interface, project specifications, and security components prepared for the judging service.
 
-## ابدأ من هنا (بالترتيب)
-1. **الليلة (17/12):** فورم Day 1 قبل 11:59، وبعدها تجربة `isolate` على السيرفر (`docs/08-deploy.md`).
-2. `docs/00-decisions.md` — القرارات والثغرات اللي في الفكرة الأصلية.
-3. `docs/07-tasks.md` — كل واحد يعرف شغله.
-4. `AGENTS.md` — أي AI agent لازم يقراه قبل ما يكتب سطر.
+> **Project status:** This is not yet a complete, production-ready online judge. The submission pipeline, compiler orchestration, verdict comparison, and production deployment still need integration.
 
-| الملف | المحتوى |
+## Project components
+
+- **Web interface:** Next.js App Router, React, TypeScript, and Tailwind CSS.
+- **Execution isolation:** A Linux runner with user, mount, PID, and network namespaces; a read-only root filesystem; bounded temporary storage; and per-run cgroup v2 limits. It fails closed when host prerequisites are missing.
+- **Similarity fingerprints:** Source normalization, BLAKE2b k-gram fingerprints, and Jaccard scoring with a minimum-token eligibility check.
+- **External API clients:** Abliterator.ai and SerpApi credentials are read from environment variables. The clients do not print or return secret values.
+
+## Project documentation
+
+| Document | Purpose |
 |---|---|
-| docs/01-architecture.md | المعمارية، الفولدرات، المكتبات، الـ DB |
-| docs/02-logic.md | الطابور، التحكيم، الـ Scoreboard، التشابه |
-| docs/03-security.md | Threat model و checklist |
-| docs/04-testing.md | الاختبارات ومعايير القبول |
-| docs/05-clean-code.md | قواعد الكود |
-| docs/06-implementation-plan.md | الخطة يوم بيوم |
-| docs/07-tasks.md | التسكات |
-| docs/08-deploy.md | السيرفر والنشر |
-| docs/09-skills.md | الـ skills المحلية والأونلاين |
-| docs/10-api.md | العقود (API) |
-| docs/11-demo.md | العرض وأسئلة اللجنة |
+| [Decisions](docs/00-decisions.md) | Product, architecture, and scope decisions |
+| [Architecture](docs/01-architecture.md) | Proposed services, folders, libraries, database, and live updates |
+| [Core logic](docs/02-logic.md) | Queue, verdicts, scoreboard, and similarity behavior |
+| [Security](docs/03-security.md) | Threat model, controls, authentication, and release checklist |
+| [Testing](docs/04-testing.md) | Test plan and acceptance criteria |
+| [Code standards](docs/05-clean-code.md) | Implementation and review conventions |
+| [Implementation plan](docs/06-implementation-plan.md) | Work plan by day |
+| [Tasks and owners](docs/07-tasks.md) | Team responsibilities and task dependencies |
+| [Deployment](docs/08-deploy.md) | Server setup and deployment notes |
+| [Agent skills](docs/09-skills.md) | Local and external agent skills |
+| [API contracts](docs/10-api.md) | Planned API routes and contracts |
+| [Demo plan](docs/11-demo.md) | Demo flow and judging criteria |
 
-> الـ kit ده **خطة ومواصفات**، مش كود متجرب. أي أمر أو رقم لازم يتأكد على السيرفر الحقيقي.
+The security components and their host requirements are documented in [SECURITY.md](SECURITY.md).
+
+## Requirements
+
+- Node.js and npm for the web interface.
+- Python 3 for similarity tooling and unit tests.
+- Linux with `unshare`, GNU `timeout`, `chroot`, `mount`, and util-linux `setpriv` for sandbox integration.
+- A trusted minimal root filesystem and a delegated cgroup v2 subtree before the runner can execute submissions.
+
+The sandbox runner intentionally refuses to execute code until its isolation controls are available. Read [SECURITY.md](SECURITY.md) before configuring a judging host.
+
+## Run the web interface
+
+```bash
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in a browser.
+
+Available project scripts:
+
+```bash
+npm run dev      # Start the local development server
+npm run lint     # Run ESLint
+npm run build    # Build the production web application
+npm run start    # Start the production server after building
+```
+
+## Run the tests
+
+Run the Python unit tests and shell syntax checks from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -v
+bash -n sandbox/run_code.sh sandbox/tests/test_run_code.sh
+sandbox/tests/test_run_code.sh
+```
+
+Without `SANDBOX_ROOT` and `SANDBOX_CGROUP_ROOT`, the integration script checks that the runner fails closed. Full namespace, filesystem, network, timeout, and cgroup tests require a disposable Linux VM with both prerequisites configured. Do not test untrusted submissions directly on a development host.
+
+Compare two source files with the fingerprint utility:
+
+```bash
+python3 similarity/fingerprint.py submission-a.cpp submission-b.cpp \
+  --k 5 --min-tokens 20
+```
+
+The output is JSON. Submissions below the token threshold are marked ineligible and receive a `null` similarity score. Similarity is a review signal, not a plagiarism finding.
+
+## Configure API credentials
+
+Copy `.env.example` for local reference, then provide real values through an untracked local environment file or a deployment secret manager. Do not commit credentials.
+
+```bash
+export ABLITERATOR_API_KEY="your-local-key"
+export SERPAPI_API_KEY="your-local-key"
+python3 apis/check_apis.py
+```
+
+The connectivity check makes real requests. The SerpApi query may consume a search credit. Avoid shell tracing and URL logging. SerpApi sends its key in a query parameter, so HTTPS and query-string redaction in proxy logs are required.
+
+## Work on the security branch
+
+The security work is maintained on `caybr` until it is reviewed for merging:
+
+```bash
+git fetch origin
+git switch caybr
+git pull --ff-only
+```
+
+Keep root filesystems, API credentials, local `.env` files, and runtime artifacts out of Git. Review changes and run the relevant tests before opening a pull request.
+
+## Repository layout
+
+```text
+app/                         Next.js application
+components/                  Shared interface components
+sandbox/run_code.sh           Fail-closed Linux execution runner
+sandbox/tests/                Sandbox integration checks
+similarity/fingerprint.py     Source fingerprinting utility
+apis/                         External API clients and smoke check
+tests/                        Offline Python unit tests
+docs/                         Project specifications and team planning
+SECURITY.md                   Sandbox and secrets setup guide
+```
