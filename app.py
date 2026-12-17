@@ -451,6 +451,23 @@ def chat_item(cid):
         return jsonify({"ok":True})
     return jsonify(load_chat(cid))
 
+from zip_validator_f3 import validate_zip_and_reference
+
+@app.route("/api/upload-zip", methods=["POST"])
+@require_auth
+def upload_zip():
+    f = request.files.get("file")
+    if not f or not f.filename:
+        return jsonify({"error": "ZIP file is required", "code": "MISSING_FILE"}), 400
+    if not f.filename.lower().endswith(".zip"):
+        return jsonify({"error": "Only .zip files are allowed", "code": "INVALID_EXTENSION"}), 400
+    zip_bytes = f.read()
+    extract_dest = os.path.join(app.config["UPLOAD_FOLDER"], "zip_pkgs", str(uuid.uuid4()))
+    result = validate_zip_and_reference(zip_bytes, extract_dest)
+    if not result.get("ok"):
+        return jsonify(result), 400
+    return jsonify({"ok": True, "package": result}), 200
+
 @app.route("/api/upload",methods=["POST"])
 @require_auth
 def upload():
