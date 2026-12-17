@@ -1,0 +1,12 @@
+# Clean code
+- TypeScript `strict`; no `any` (use `unknown` + Zod).
+- Route handler ≤ ~30 lines: guard → parse → service → response.
+- Business rules are pure functions in `server/judge` and `server/similarity`; `now` is passed in.
+- Server Components by default; `"use client"` only for interactivity.
+- One component per file; split above ~150 lines.
+- Files `kebab-case.ts`, components `PascalCase`, DB `snake_case`.
+- Errors: throw `AppError(code, status)`; one mapper to HTTP. Never return stack traces.
+- Named constants in one `config.ts` (limits, lease, thresholds).
+- Every list view has loading, empty and error states. `dir="auto"` for user text.
+- Comments explain why, not what. Delete dead code.
+- Git: `main` protected; branch `feat/<task-id>-name`; small PRs; `pnpm check` in CI.

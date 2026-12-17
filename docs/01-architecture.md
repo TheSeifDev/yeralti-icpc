@@ -1,0 +1,79 @@
+# Architecture
+
+```mermaid
+flowchart TD
+  B[Browser] -->|HTTPS| C[Caddy]
+  C --> W[Next.js: UI + API + SSE]
+  W --> DB[(PostgreSQL: data + queue)]
+  J[Judge Worker] --> DB
+  J --> I[isolate sandbox]
+  J --> S[Similarity]
+  S --> DB
+  W -. signed webhook .-> N[n8n Cloud]
+```
+
+## Proposed folders
+
+```text
+src/
+  app/
+    (marketing)/            landing page (GSAP + Lenis)
+    (auth)/login/
+    (contest)/problems/  problems/[id]/  submissions/  scoreboard/
+    (admin)/contests/ problems/ teams/ alerts/ health/
+    api/
+  components/ui/            shadcn (generated; do not hand-edit)
+  components/<feature>/
+  server/
+    db/schema.ts  db/client.ts
+    auth/         session.ts  guards.ts  password.ts
+    services/     submissions.ts contests.ts problems.ts teams.ts alerts.ts
+    judge/        verdict.ts  compare.ts  scoreboard.ts   (pure functions)
+    similarity/   tokenize.ts winnow.ts score.ts          (pure functions)
+  shared/schemas.ts         Zod contracts shared by client and server
+  worker/                   index.ts queue.ts sandbox.ts languages.ts
+tests/  unit/ integration/ e2e/ attacks/ similarity-sample/
+```
+
+## Proposed libraries
+
+| Purpose | Library |
+|---|---|
+| Validation | zod |
+| ORM and migrations | drizzle-orm, drizzle-kit, postgres |
+| Password hashing | @node-rs/argon2 |
+| Forms | react-hook-form + shadcn Form |
+| Tables | @tanstack/react-table |
+| Code editor | @uiw/react-codemirror + lang-cpp / lang-python |
+| CSV | papaparse |
+| ZIP | yauzl |
+| Similarity tokenization | web-tree-sitter + C++ / Python grammars |
+| Logging | pino |
+| Tests | vitest, @playwright/test |
+| Landing-page motion | gsap, @gsap/react, lenis |
+
+Redis, mandatory Docker, and a separate state-management library are not needed for the current scope.
+
+## Database tables
+
+| Table | Main columns |
+|---|---|
+| contests | id, name, starts_at, ends_at, freeze_at |
+| problems | id, contest_id, code, title, statement_md, time_ms, memory_kb, output_kb, tests_version, published |
+| test_cases | id, problem_id, version, ord, input_path, output_path |
+| templates | id, problem_id, language, code |
+| teams | id, username (unique), name, password_hash, role (`contestant` / `organizer`), last_served_at |
+| sessions | token_hash, team_id, expires_at |
+| submissions | id, team_id, problem_id, language, code, status, verdict, attempt, lease_until, failed_test, time_ms, memory_kb, compile_log, idempotency_key, created_at, judged_at |
+| alerts | id, problem_id, sub_a, sub_b, score, matches_json, reason, status, explanation_requested_at, team_reply, decided_by, decided_at |
+| audit_log | id, actor_id, action, target, meta_json, at |
+
+Indexes: `submissions(status, created_at)` and `(team_id, problem_id, created_at)`; unique `(team_id, idempotency_key)`; unique `alerts(sub_a, sub_b)`.
+
+## Live updates
+
+The worker sends `NOTIFY submission_changed`. The server listens through one shared connection and sends updates only to the team that owns the submission. The client falls back to polling every three seconds.
+
+## Memory budget for the 2 GB server
+
+Add 2 GB of swap. Run one worker and judge one job at a time. Build away from the server with `output: "standalone"`. Do not run Memgraph during a contest unless it has passed load testing.

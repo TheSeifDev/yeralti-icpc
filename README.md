@@ -1,17 +1,34 @@
 # Yeraltı Judge
 
-Yeraltı Judge is an online programming-judge project in development. This repository currently contains a Next.js starter interface and a set of security components being prepared for the judging service.
+Yeraltı Judge is an online programming-judge project in development. This repository contains a Next.js starter interface, project specifications, and security components prepared for the judging service.
 
-> **Project status:** The repository is not yet a complete, production-ready online judge. The submission pipeline, compiler orchestration, verdict comparison, and production deployment still need integration.
+> **Project status:** This is not yet a complete, production-ready online judge. The submission pipeline, compiler orchestration, verdict comparison, and production deployment still need integration.
 
 ## Project components
 
 - **Web interface:** Next.js App Router, React, TypeScript, and Tailwind CSS.
-- **Execution isolation:** A Linux runner with user, mount, PID, and network namespaces; a read-only root filesystem; bounded temporary storage; and per-run cgroup v2 limits. It fails closed when its host prerequisites are missing.
+- **Execution isolation:** A Linux runner with user, mount, PID, and network namespaces; a read-only root filesystem; bounded temporary storage; and per-run cgroup v2 limits. It fails closed when host prerequisites are missing.
 - **Similarity fingerprints:** Source normalization, BLAKE2b k-gram fingerprints, and Jaccard scoring with a minimum-token eligibility check.
 - **External API clients:** Abliterator.ai and SerpApi credentials are read from environment variables. The clients do not print or return secret values.
 
-The security implementation and its host setup requirements are documented in [SECURITY.md](SECURITY.md).
+## Project documentation
+
+| Document | Purpose |
+|---|---|
+| [Decisions](docs/00-decisions.md) | Product, architecture, and scope decisions |
+| [Architecture](docs/01-architecture.md) | Proposed services, folders, libraries, database, and live updates |
+| [Core logic](docs/02-logic.md) | Queue, verdicts, scoreboard, and similarity behavior |
+| [Security](docs/03-security.md) | Threat model, controls, authentication, and release checklist |
+| [Testing](docs/04-testing.md) | Test plan and acceptance criteria |
+| [Code standards](docs/05-clean-code.md) | Implementation and review conventions |
+| [Implementation plan](docs/06-implementation-plan.md) | Work plan by day |
+| [Tasks and owners](docs/07-tasks.md) | Team responsibilities and task dependencies |
+| [Deployment](docs/08-deploy.md) | Server setup and deployment notes |
+| [Agent skills](docs/09-skills.md) | Local and external agent skills |
+| [API contracts](docs/10-api.md) | Planned API routes and contracts |
+| [Demo plan](docs/11-demo.md) | Demo flow and judging criteria |
+
+The security components and their host requirements are documented in [SECURITY.md](SECURITY.md).
 
 ## Requirements
 
@@ -20,7 +37,7 @@ The security implementation and its host setup requirements are documented in [S
 - Linux with `unshare`, GNU `timeout`, `chroot`, `mount`, and util-linux `setpriv` for sandbox integration.
 - A trusted minimal root filesystem and a delegated cgroup v2 subtree before the runner can execute submissions.
 
-The sandbox runner intentionally refuses to execute code until its required isolation controls are available. See [the sandbox setup guide](SECURITY.md#preparing-a-trusted-debianubuntu-rootfs-on-simafri) before configuring a judging host.
+The sandbox runner intentionally refuses to execute code until its isolation controls are available. Read [SECURITY.md](SECURITY.md) before configuring a judging host.
 
 ## Run the web interface
 
@@ -59,7 +76,7 @@ python3 similarity/fingerprint.py submission-a.cpp submission-b.cpp \
   --k 5 --min-tokens 20
 ```
 
-The output is JSON. Submissions below the token threshold are marked ineligible and receive a `null` similarity score. A similarity score is a review signal, not a plagiarism finding.
+The output is JSON. Submissions below the token threshold are marked ineligible and receive a `null` similarity score. Similarity is a review signal, not a plagiarism finding.
 
 ## Configure API credentials
 
@@ -95,5 +112,6 @@ sandbox/tests/                Sandbox integration checks
 similarity/fingerprint.py     Source fingerprinting utility
 apis/                         External API clients and smoke check
 tests/                        Offline Python unit tests
+docs/                         Project specifications and team planning
 SECURITY.md                   Sandbox and secrets setup guide
 ```
