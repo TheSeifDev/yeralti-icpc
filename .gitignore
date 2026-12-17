@@ -28,3 +28,7 @@ coverage/
 # Local judge runtime artifacts
 sandbox/work/
 sandbox/rootfs/
+
+# Local / runtime ignores merged from .gitignore.local.bak
+*.pyc
+.env
