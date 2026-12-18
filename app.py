@@ -7,6 +7,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", os.urandom(24).hex())
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 from security_f2 import verify_credentials, current_user, require_auth, requireRole, rate_limit
 
@@ -588,3 +589,15 @@ def send():
     chat["messages"].append({"role":"assistant","content":reply}); save_chat(chat); return jsonify(chat)
 
 if __name__=="__main__": app.run(debug=True,port=5000)
+
+@app.before_request
+def _f5_csrf_guard():
+    if request.path.startswith("/api/"):
+        ok, reason = check_csrf_protection(request)
+        if not ok:
+            return jsonify({"error": reason, "code": "CSRF_ORIGIN_MISMATCH"}), 403
+
+
+@app.after_request
+def _f4_security_headers(resp):
+    return apply_security_headers(resp)
