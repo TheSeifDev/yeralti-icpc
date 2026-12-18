@@ -15,6 +15,7 @@ def is_safe_same_origin(
     allowed_origins: Optional[Iterable[str]] = None,
 ) -> bool:
     parsed_host = urlparse(host_url)
+    expected_scheme = (parsed_host.scheme or "").lower()
     expected_netloc = (parsed_host.netloc or "").lower()
     allowed_set = {o.strip().lower().rstrip("/") for o in (allowed_origins or []) if o.strip()}
 
@@ -32,7 +33,11 @@ def is_safe_same_origin(
     if norm_cand in allowed_set:
         return True
     p_cand = urlparse(norm_cand)
-    return bool(expected_netloc and p_cand.netloc == expected_netloc)
+    return bool(
+        expected_netloc
+        and p_cand.netloc == expected_netloc
+        and (not expected_scheme or (p_cand.scheme or "").lower() == expected_scheme)
+    )
 
 
 def check_csrf_protection(req, allowed_origins: Optional[Iterable[str]] = None) -> Tuple[bool, str]:
@@ -47,8 +52,13 @@ def check_csrf_protection(req, allowed_origins: Optional[Iterable[str]] = None) 
 
 def validate_production_flags(is_production: bool) -> Tuple[bool, List[str]]:
     issues: List[str] = []
-    if is_production and is_truthy_env("FAKE_SANDBOX", "0"):
-        issues.append("FAKE_SANDBOX must not be enabled in production")
+    if is_production:
+        if is_truthy_env("FAKE_SANDBOX", "0"):
+            issues.append("FAKE_SANDBOX must not be enabled in production")
+        if not os.environ.get("FLASK_SECRET_KEY", "").strip():
+            issues.append("FLASK_SECRET_KEY must be set in production")
+        if not is_truthy_env("SESSION_COOKIE_SECURE", "0"):
+            issues.append("SESSION_COOKIE_SECURE must be enabled in production")
     return len(issues) == 0, issues
 
 

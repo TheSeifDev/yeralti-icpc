@@ -81,8 +81,17 @@ def serpapi_search(query: str, num_results: int = 4):
 def trigger_n8n(payload: dict):
     if not N8N_WEBHOOK_URL:
         return False, "N8N_WEBHOOK_URL غير مضبوط."
+    secret = os.environ.get("N8N_WEBHOOK_SECRET", "").strip()
+    is_prod = os.environ.get("FLASK_ENV", "").strip().lower() == "production" or os.environ.get("PRODUCTION", "").strip().lower() in ("1", "true", "yes", "on")
     try:
-        r = requests.post(N8N_WEBHOOK_URL, json=payload, timeout=10)
+        if secret:
+            from security_f4 import build_signed_n8n_request
+            body, headers = build_signed_n8n_request(payload, secret=secret)
+            r = requests.post(N8N_WEBHOOK_URL, data=body, headers=headers, timeout=10)
+        elif is_prod:
+            return False, "N8N_WEBHOOK_SECRET مطلوب في وضع الإنتاج."
+        else:
+            r = requests.post(N8N_WEBHOOK_URL, json=payload, timeout=10)
         return r.ok, f"تم الإرسال إلى n8n (الحالة: {r.status_code})"
     except Exception as e:
         return False, f"فشل الإرسال إلى n8n: {e}"
@@ -329,6 +338,7 @@ function formatText(t){
 function runPreview(btn){
   let code = decodeURIComponent(btn.dataset.code);
   let iframe = btn.nextElementSibling;
+  iframe.setAttribute('sandbox', 'allow-scripts');
   iframe.style.display='block';
   iframe.srcdoc = code;
 }
