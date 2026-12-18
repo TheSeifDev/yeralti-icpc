@@ -429,14 +429,30 @@ def system_prompt_for_mode(mode: str) -> str:
         return base + " Focus on comparing problem/code patterns against external search results and similarity risks."
     return base
 
+_CHAT_ID_RE = re.compile(r"^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){0,4}[0-9a-fA-F]{0,12}$")
+_CHATS_DIR = Path("chats").resolve()
+
+def _resolve_chat_path(cid: str) -> Path:
+    cid_str = str(cid or "").strip()
+    if not cid_str or len(cid_str) > 36 or not _CHAT_ID_RE.match(cid_str):
+        raise ValueError("Invalid chat id")
+    _CHATS_DIR.mkdir(parents=True, exist_ok=True)
+    target = (_CHATS_DIR / f"{cid_str}.json").resolve()
+    if os.path.commonpath([str(_CHATS_DIR), str(target)]) != str(_CHATS_DIR) or target.parent != _CHATS_DIR:
+        raise ValueError("Chat path escapes chats directory")
+    return target
+
 def load_chat(cid):
-    p=f"chats/{cid}.json"
-    if os.path.exists(p):
-        with open(p,encoding="utf-8") as f: return json.load(f)
-    return {"id":cid,"title":"محادثة جديدة","messages":[]}
+    p = _resolve_chat_path(cid)
+    if p.exists():
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    return {"id": str(cid).strip(), "title": "محادثة جديدة", "messages": []}
 
 def save_chat(c):
-    with open(f"chats/{c['id']}.json","w",encoding="utf-8") as f: json.dump(c,f,ensure_ascii=False,indent=2)
+    p = _resolve_chat_path(c["id"])
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(c, f, ensure_ascii=False, indent=2)
 
 @app.route("/api/status")
 def status():
@@ -462,12 +478,16 @@ def list_chats():
 def new_chat():
     cid=str(uuid.uuid4())[:8]; c={"id":cid,"title":"محادثة جديدة","messages":[]}; save_chat(c); return jsonify({"id":cid})
 
-@app.route("/api/chat/<cid>",methods=["GET","DELETE"])
+@app.route("/api/chat/<cid>", methods=["GET", "DELETE"])
 def chat_item(cid):
-    p=f"chats/{cid}.json"
-    if request.method=="DELETE":
-        if os.path.exists(p): os.remove(p)
-        return jsonify({"ok":True})
+    try:
+        p = _resolve_chat_path(cid)
+    except ValueError:
+        return jsonify({"error": "Invalid chat id"}), 400
+    if request.method == "DELETE":
+        if p.exists():
+            p.unlink()
+        return jsonify({"ok": True})
     return jsonify(load_chat(cid))
 
 from zip_validator_f3 import validate_zip_and_reference
