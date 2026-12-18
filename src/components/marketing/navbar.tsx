@@ -71,10 +71,10 @@ export function Navbar() {
       <div className="mx-auto max-w-6xl">
         <div
           className={cn(
-            "flex h-14 items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 sm:pl-4",
+            "flex h-14 items-center justify-between gap-3 rounded-full border pr-2 pl-3 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-4",
             scrolled
-              ? "border-white/15 bg-navy/85 shadow-[0_22px_60px_-24px_rgb(7_11_42/0.95)]"
-              : "border-white/10 bg-white/[0.06]",
+              ? "border-white/15 bg-navy shadow-[0_22px_60px_-24px_rgb(7_11_42/0.95)]"
+              : "border-white/10 bg-navy/40",
           )}
         >
           <a
