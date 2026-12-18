@@ -174,18 +174,61 @@
 
   .hero-aurora {
     background:
-      radial-gradient(80% 55% at 50% -5%, color-mix(in srgb, var(--blue) 40%, transparent) 0%, transparent 70%),
+      radial-gradient(70% 48% at 50% -6%, color-mix(in srgb, var(--blue) 52%, transparent) 0%, transparent 70%),
+      radial-gradient(45% 38% at 82% 44%, color-mix(in srgb, var(--violet) 36%, transparent) 0%, transparent 72%),
+      radial-gradient(42% 40% at 12% 52%, color-mix(in srgb, var(--blue) 34%, transparent) 0%, transparent 72%),
       linear-gradient(
         180deg,
         var(--navy) 0%,
-        var(--navy) 44%,
-        color-mix(in srgb, var(--navy) 70%, var(--blue)) 56%,
-        var(--blue) 70%,
-        var(--indigo) 79%,
+        var(--navy) 36%,
+        color-mix(in srgb, var(--navy) 74%, var(--blue)) 48%,
+        var(--blue) 63%,
+        var(--indigo) 76%,
         var(--violet) 87%,
-        color-mix(in srgb, var(--violet) 30%, var(--mist)) 95%,
+        color-mix(in srgb, var(--violet) 32%, var(--mist)) 95%,
         var(--mist) 100%
       );
+  }
+
+  .panel-aurora {
+    background:
+      radial-gradient(65% 75% at 12% 0%, color-mix(in srgb, var(--blue) 42%, transparent) 0%, transparent 65%),
+      radial-gradient(55% 70% at 92% 100%, color-mix(in srgb, var(--violet) 46%, transparent) 0%, transparent 65%),
+      linear-gradient(145deg, #0a1139 0%, var(--navy) 55%, #0d0d38 100%);
+  }
+
+  .bento-aurora-dark {
+    background:
+      radial-gradient(60% 85% at 100% 0%, color-mix(in srgb, var(--violet) 42%, transparent) 0%, transparent 68%),
+      radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--blue) 38%, transparent) 0%, transparent 66%),
+      linear-gradient(140deg, #0a1037 0%, var(--navy) 58%, #0b0c33 100%);
+  }
+
+  .bento-aurora-violet {
+    background:
+      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--blue) 46%, transparent) 0%, transparent 66%),
+      radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--lavender) 26%, transparent) 0%, transparent 62%),
+      linear-gradient(135deg, var(--indigo) 0%, #5b33d6 52%, var(--violet) 100%);
+  }
+
+  .grid-lines-light {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 0%, transparent 78%);
+  }
+
+  .grid-lines-dark {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, black 0%, transparent 78%);
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
   }
 
   .hero-glow-band {
@@ -214,7 +257,7 @@
 
   .cta-glow-wave {
     background: radial-gradient(
-      60% 80% at 50% 120%,
+      52% 52% at 50% 55%,
       color-mix(in srgb, var(--lavender) 55%, transparent) 0%,
       transparent 70%
     );
@@ -237,15 +280,16 @@
 @media (max-width: 640px) {
   .hero-aurora {
     background:
-      radial-gradient(80% 55% at 50% -5%, color-mix(in srgb, var(--blue) 40%, transparent) 0%, transparent 70%),
+      radial-gradient(80% 42% at 50% -5%, color-mix(in srgb, var(--blue) 48%, transparent) 0%, transparent 70%),
       linear-gradient(
         180deg,
         var(--navy) 0%,
-        var(--navy) 50%,
-        color-mix(in srgb, var(--navy) 70%, var(--blue)) 64%,
-        var(--blue) 76%,
-        var(--indigo) 84%,
-        var(--violet) 91%,
+        var(--navy) 46%,
+        color-mix(in srgb, var(--navy) 72%, var(--blue)) 58%,
+        var(--blue) 70%,
+        var(--indigo) 81%,
+        var(--violet) 90%,
+        color-mix(in srgb, var(--violet) 38%, var(--mist)) 96%,
         var(--mist) 100%
       );
   }

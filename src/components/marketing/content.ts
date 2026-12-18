@@ -24,6 +24,7 @@ export type LinkItem = { label: string; href: string };
 export const content = {
   brand: {
     name: "Yeraltı Judge",
+    badge: "ICPC",
     tagline: "A lightweight programming contest judge for university ICPC clubs.",
   },
   a11y: {
@@ -40,12 +41,14 @@ export const content = {
     login: { label: "Log in", href: "/login" } satisfies LinkItem,
     cta: { label: "Join a contest", href: "/login" } satisfies LinkItem,
     menuLabel: "Open menu",
+    closeLabel: "Close menu",
     menuTitle: "Menu",
     menuDescription: "Site navigation",
     primaryLabel: "Primary",
     mobileLabel: "Mobile",
   },
   hero: {
+    techLabel: "Built with",
     badge: {
       tag: "New",
       label: "Explainable similarity review",
@@ -58,6 +61,25 @@ export const content = {
     primaryCta: { label: "Join a contest", href: "/login" } satisfies LinkItem,
     secondaryCta: { label: "See how it works", href: "#how-it-works" } satisfies LinkItem,
     floatingTags: [{ label: "Team Phantoms" }, { label: "Judge" }],
+    console: {
+      label: "Live judge console",
+      caption: "Illustrative",
+      queueLabel: "Fair queue",
+      queueTeams: ["A", "B", "C", "A", "B", "C"],
+      submissionLabel: "Submission #412",
+      language: "C++",
+      code: [
+        "#include <bits/stdc++.h>",
+        "int main() {",
+        "  int n; cin >> n;",
+        "  vector<int> a(n);",
+        "}",
+      ],
+      flow: ["queued", "compiling", "running", "verdict"],
+      verdictLabel: "Verdict",
+      verdict: "AC",
+      verdictNote: "Every test passed",
+    },
     techMarks: [
       { label: "C++", icon: "code" },
       { label: "Python", icon: "terminal" },
@@ -67,7 +89,17 @@ export const content = {
       { label: "Live SSE", icon: "radio" },
     ] satisfies { label: string; icon: IconName }[],
   },
+  marquee: {
+    items: [
+      "Fair queue",
+      "Sandboxed execution",
+      "Live verdicts",
+      "ICPC scoreboard",
+      "Explainable similarity review",
+    ],
+  },
   platform: {
+    index: "01",
     eyebrow: "The contest platform for ICPC clubs",
     title: "The judge built for",
     titleAccent: "university clubs",
@@ -96,11 +128,15 @@ export const content = {
     ] satisfies { icon: IconName; value: number; caption: string }[],
   },
   features: {
+    index: "02",
     eyebrow: "Features",
     title: "A judge built for",
     titleAccent: "fair contests",
     description:
       "The essentials for running a club contest, with no extra moving parts.",
+    queueVisual: ["A", "B", "C", "A", "B", "C"],
+    statusFlow: ["queued", "compiling", "running", "verdict"],
+    verdicts: ["AC", "WA", "TLE", "MLE", "RTE", "CE"],
     items: [
       {
         icon: "scale",
@@ -135,6 +171,7 @@ export const content = {
     }[],
   },
   howItWorks: {
+    index: "03",
     eyebrow: "How it works",
     title: "From setup to decision in",
     titleAccent: "four steps",
@@ -176,6 +213,7 @@ export const content = {
     }[],
   },
   builtFor: {
+    index: "04",
     eyebrow: "Built for",
     title: "Made for everyone at the",
     titleAccent: "contest",
@@ -214,6 +252,7 @@ export const content = {
     }[],
   },
   similarity: {
+    index: "05",
     eyebrow: "Similarity review",
     title: "Evidence, not",
     titleAccent: "accusations.",
@@ -256,6 +295,8 @@ export const content = {
     },
   },
   faq: {
+    index: "06",
+    eyebrow: "FAQ",
     title: "Frequently asked",
     titleAccent: "questions",
     helper: "Still curious? Reach out to the team.",
@@ -323,6 +364,7 @@ export const content = {
         ],
       },
     ] satisfies { title: string; links: LinkItem[] }[],
+    backToTop: "Back to top",
     copyright: "© 2026 Yeraltı Judge · Judge Hackathon 2026",
   },
 } as const;

@@ -15,7 +15,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 24,
+  y = 32,
 }: {
   children: ReactNode;
   className?: string;
@@ -27,15 +27,17 @@ export function Reveal({
   useGSAP(
     () => {
       if (!ref.current || prefersReducedMotion()) return;
-      gsap.from(ref.current, {
-        y,
-        opacity: 0,
-        duration: 0.7,
+      gsap.set(ref.current, { y, opacity: 0 });
+      gsap.to(ref.current, {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
         delay,
-        ease: "power2.out",
+        ease: "power3.out",
+        clearProps: "opacity,transform",
         scrollTrigger: {
           trigger: ref.current,
-          start: "top 85%",
+          start: "top 88%",
           once: true,
         },
       });
@@ -54,7 +56,7 @@ export function RevealGroup({
   children,
   className,
   stagger = 0.1,
-  y = 24,
+  y = 32,
   start = "top 82%",
 }: {
   children: ReactNode;
@@ -73,12 +75,14 @@ export function RevealGroup({
         ref.current,
       );
       if (items.length === 0) return;
-      gsap.from(items, {
-        y,
-        opacity: 0,
-        duration: 0.7,
-        ease: "power2.out",
+      gsap.set(items, { y, opacity: 0 });
+      gsap.to(items, {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out",
         stagger,
+        clearProps: "opacity,transform",
         scrollTrigger: {
           trigger: ref.current,
           start,
