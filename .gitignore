@@ -21,9 +21,13 @@ node_modules/
 .next/
 out/
 coverage/
+playwright-report/
+test-results/
+blob-report/
 .DS_Store
 *.tsbuildinfo
 .vercel/
+.pnpm-debug.log*
 
 # Local judge runtime artifacts
 sandbox/work/
