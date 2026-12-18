@@ -24,7 +24,7 @@ export function HowItWorks() {
       const timeline = ref.current.querySelector<HTMLElement>(".timeline");
       if (!timeline) return;
 
-      gsap.set(".timeline-step", { y: 24 });
+      gsap.set(".timeline-step", { y: 32, opacity: 0 });
       gsap.set(".timeline-horizontal", { scaleX: 0 });
       gsap.set(".timeline-segment", { scaleY: 0 });
 
@@ -35,9 +35,10 @@ export function HowItWorks() {
         })
         .to(".timeline-step", {
           y: 0,
-          duration: 0.7,
+          opacity: 1,
+          duration: 0.8,
           stagger: 0.12,
-          clearProps: "transform",
+          clearProps: "opacity,transform",
         })
         .to(
           ".timeline-horizontal",

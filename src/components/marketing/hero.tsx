@@ -76,6 +76,29 @@ export function Hero() {
           },
           "-=0.3",
         );
+
+      gsap.to(".hero-copy", {
+        yPercent: -6,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+
+      gsap.to(".hero-console-wrap", {
+        yPercent: 10,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
     },
     { scope: ref },
   );
@@ -85,7 +108,7 @@ export function Hero() {
       <AuroraBackground />
       <FloatingTags />
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col px-4 pt-28 sm:px-6 sm:pt-32">
-        <div className="flex flex-1 flex-col items-center justify-center pt-10 pb-14 text-center sm:pt-14 sm:pb-20">
+        <div className="hero-copy flex flex-1 flex-col items-center justify-center pt-10 pb-14 text-center sm:pt-14 sm:pb-20">
           <a
             href={hero.badge.href}
             className="hero-badge inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pr-4 pl-1.5 text-sm text-white/90 shadow-[0_10px_30px_-16px_rgb(255_255_255/0.5)] backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
@@ -111,7 +134,9 @@ export function Hero() {
           <CtaButtons className="hero-cta mt-9" />
         </div>
 
-        <JudgeConsole className="hero-console mb-16 sm:mb-24" />
+        <div className="hero-console-wrap mb-16 sm:mb-24">
+          <JudgeConsole className="hero-console" />
+        </div>
       </div>
     </section>
   );
