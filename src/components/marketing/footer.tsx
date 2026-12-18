@@ -5,18 +5,8 @@ const { brand, footer } = content;
 
 export function Footer() {
   return (
-    <footer
-      id="footer"
-      className="relative z-10 overflow-hidden border-t border-white/15"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-2 text-center text-[13vw] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-white/[0.07] select-none sm:-bottom-4"
-      >
-        {brand.name}
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <footer id="footer" className="relative z-10">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 sm:pb-16">
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))]">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <a
@@ -65,7 +55,7 @@ export function Footer() {
           <p className="text-xs text-white/55">{footer.copyright}</p>
           <a
             href="#top"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/75 backdrop-blur-sm transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <ArrowUp className="size-3.5" aria-hidden="true" />
             {footer.backToTop}

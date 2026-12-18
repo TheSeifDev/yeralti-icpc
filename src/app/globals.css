@@ -257,7 +257,7 @@
 
   .cta-glow-wave {
     background: radial-gradient(
-      60% 80% at 50% 120%,
+      52% 52% at 50% 55%,
       color-mix(in srgb, var(--lavender) 55%, transparent) 0%,
       transparent 70%
     );
