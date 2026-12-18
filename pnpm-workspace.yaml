@@ -1,5 +1,8 @@
 allowBuilds:
   esbuild: true
+  tree-sitter-c: true
+  tree-sitter-cpp: true
+  tree-sitter-python: true
 permissions:
   '@tanstack/react-table':
     skills: false
