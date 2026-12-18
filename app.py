@@ -696,7 +696,9 @@ def send():
     reply=resp.choices[0].message.content
     chat["messages"].append({"role":"assistant","content":reply}); save_chat(chat); return jsonify(chat)
 
-if __name__=="__main__": app.run(debug=True,port=5000)
+if __name__ == "__main__":
+    debug_enabled = os.environ.get("FLASK_DEBUG", "0").strip().lower() in ("1", "true", "yes")
+    app.run(debug=debug_enabled, port=5000)
 
 @app.before_request
 def _f5_csrf_guard():
