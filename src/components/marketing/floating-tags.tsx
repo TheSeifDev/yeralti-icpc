@@ -50,15 +50,16 @@ export function FloatingTags() {
           data-floating-tag
           className={
             index === 0
-              ? "absolute left-[4%] top-[34%] flex items-center gap-1"
-              : "absolute right-[4%] top-[56%] flex items-center gap-1"
+              ? "absolute top-[27%] left-[4%] flex items-center gap-1.5"
+              : "absolute top-[42%] right-[4%] flex items-center gap-1.5"
           }
         >
           <MousePointer2
-            className="size-4 -rotate-12 fill-lavender text-lavender"
+            className="size-4 -rotate-12 fill-lavender text-lavender drop-shadow-[0_0_10px_var(--lavender)]"
             aria-hidden="true"
           />
-          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md">
+          <span className="flex items-center gap-2 rounded-full border border-white/20 bg-navy/35 px-3.5 py-1.5 text-xs font-medium text-white shadow-[0_14px_40px_-16px_rgb(7_11_42/0.9)] backdrop-blur-xl">
+            <span className="size-1.5 rounded-full bg-lavender" />
             {tag.label}
           </span>
         </div>

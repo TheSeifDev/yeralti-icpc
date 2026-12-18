@@ -27,12 +27,14 @@ export function Reveal({
   useGSAP(
     () => {
       if (!ref.current || prefersReducedMotion()) return;
-      gsap.from(ref.current, {
-        y,
-        opacity: 0,
+      gsap.set(ref.current, { y, opacity: 0 });
+      gsap.to(ref.current, {
+        y: 0,
+        opacity: 1,
         duration: 0.7,
         delay,
         ease: "power2.out",
+        clearProps: "opacity,transform",
         scrollTrigger: {
           trigger: ref.current,
           start: "top 85%",
@@ -73,12 +75,14 @@ export function RevealGroup({
         ref.current,
       );
       if (items.length === 0) return;
-      gsap.from(items, {
-        y,
-        opacity: 0,
+      gsap.set(items, { y, opacity: 0 });
+      gsap.to(items, {
+        y: 0,
+        opacity: 1,
         duration: 0.7,
         ease: "power2.out",
         stagger,
+        clearProps: "opacity,transform",
         scrollTrigger: {
           trigger: ref.current,
           start,

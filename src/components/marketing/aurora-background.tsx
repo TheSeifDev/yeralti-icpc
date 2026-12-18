@@ -38,10 +38,11 @@ export function AuroraBackground() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       <div className="hero-aurora absolute inset-0" />
+      <div className="grid-lines-dark absolute inset-0 opacity-55" />
       <div className="hero-stars absolute inset-x-0 top-0 h-[60%]" />
       <div
         data-glow-band
-        className="hero-glow-band absolute inset-x-[8%] top-[42%] h-48 rounded-full opacity-70 sm:h-56"
+        className="hero-glow-band absolute inset-x-[6%] top-[46%] h-48 rounded-full opacity-65 sm:h-64"
       />
       <div className="grain-overlay absolute inset-0 opacity-20" />
     </div>
