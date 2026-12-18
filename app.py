@@ -7,7 +7,6 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", os.urandom(24).hex())
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 from security_f2 import verify_credentials, current_user, require_auth, requireRole, rate_limit
 
@@ -36,10 +35,19 @@ app.config['UPLOAD_FOLDER'] = 'uploads'
 os.makedirs('uploads', exist_ok=True)
 os.makedirs('chats', exist_ok=True)
 
-client = OpenAI(
-    base_url="https://abliterator.ai/v1",
-    api_key=os.environ.get("ABLITERATOR_API_KEY", "").strip()
+ABLITERATOR_API_KEY = os.environ.get("ABLITERATOR_API_KEY", "").strip()
+client = (
+    OpenAI(base_url="https://abliterator.ai/v1", api_key=ABLITERATOR_API_KEY)
+    if ABLITERATOR_API_KEY
+    else None
 )
+
+
+def get_ai_client():
+    """Create an actionable error only when an AI route needs a missing key."""
+    if client is None:
+        raise RuntimeError("ABLITERATOR_API_KEY is not configured")
+    return client
 
 SERPAPI_KEY = os.environ.get("SERPAPI_API_KEY", "").strip()
 N8N_WEBHOOK_URL = os.environ.get("N8N_WEBHOOK_URL", "").strip()
@@ -497,7 +505,7 @@ def search_and_ask():
     ]
     msgs[-1] = {"role":"user","content":prompt_with_ctx}
 
-    resp = client.chat.completions.create(model=model, messages=msgs)
+    resp = get_ai_client().chat.completions.create(model=model, messages=msgs)
     reply = f"نتائج البحث:\n{formatted_res}\n\n---\nتحليل النموذج:\n{resp.choices[0].message.content}"
     chat["messages"].append({"role":"assistant","content":reply})
     save_chat(chat); return jsonify(chat)
@@ -568,7 +576,7 @@ def send():
             {"role":m["role"],"content":m["content"]} for m in chat["messages"] if m["role"] in ("user","assistant")
         ]
         msgs[-1] = {"role":"user","content":prompt_with_ctx}
-        resp = client.chat.completions.create(model=model, messages=msgs)
+        resp = get_ai_client().chat.completions.create(model=model, messages=msgs)
         reply = f"نتائج البحث:\n{formatted_res}\n\n---\nتحليل النموذج:\n{resp.choices[0].message.content}"
         chat["messages"].append({"role":"assistant","content":reply})
         save_chat(chat); return jsonify(chat)
@@ -584,7 +592,7 @@ def send():
         {"role":m["role"],"content":m["content"]} for m in chat["messages"] if m["role"] in ("user","assistant")
     ]
     msgs[-1]={"role":"user","content":user_payload}
-    resp=client.chat.completions.create(model=model,messages=msgs)
+    resp=get_ai_client().chat.completions.create(model=model,messages=msgs)
     reply=resp.choices[0].message.content
     chat["messages"].append({"role":"assistant","content":reply}); save_chat(chat); return jsonify(chat)
 

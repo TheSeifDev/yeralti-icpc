@@ -1,4 +1,4 @@
-# Security components — branch `caybr`
+# Security components — branch `cyber`
 
 ## Layout
 
@@ -8,7 +8,12 @@ sandbox/tests/test_run_code.sh      isolated-VM integration checks
 similarity/fingerprint.py           normalized BLAKE2b k-grams + Jaccard JSON
 apis/external_apis.py               environment-only API clients
 apis/check_apis.py                  safe connectivity smoke check
-tests/test_security_components.py   offline unit tests
+security_f2.py                      authentication and rate-limit helpers
+security_f4.py                      HMAC, CSV, and response-header controls
+security_f5.py                      CSRF and production-readiness checks
+zip_validator_f3.py                 ZIP-slip and reference-solution validation
+tests/test_security_components.py   consolidated offline security tests
+tests/run_all.sh                    one command for unit and sandbox checks
 .env.example                        empty secret placeholders
 SECURITY.md                         setup and limitations
 ```
@@ -59,7 +64,7 @@ Never test an untrusted submission on the host or in the rootfs build environmen
 
 ```sh
 bash -n sandbox/run_code.sh sandbox/tests/test_run_code.sh
-python3 -m unittest discover -s tests -v
+bash tests/run_all.sh
 SANDBOX_ROOT=/srv/yeraltijudge/rootfs \
 SANDBOX_CGROUP_ROOT=/path/to/the/delegated/judge-cgroup \
   sandbox/tests/test_run_code.sh
@@ -79,7 +84,9 @@ The integration tests must be run on the actual Simafri kernel/configuration (or
 
 `python3 similarity/fingerprint.py submission-a.cpp submission-b.cpp --k 5 --min-tokens 20` emits JSON with eligibility, normalized token counts, fingerprint counts, and Jaccard score. Ineligible comparisons return `similarity: null`; treat the result as a screening signal only, not proof of plagiarism.
 
-Offline tests: `python3 -m unittest discover -s tests -v`.
+Run all local checks with `bash tests/run_all.sh`. This runs the offline unit
+tests and the sandbox fail-closed/integration checks. The full sandbox checks
+require a disposable Linux VM with a prepared rootfs and delegated cgroup.
 
 ## API secrets
 
@@ -87,4 +94,6 @@ Copy `.env.example` locally or inject secrets from the deployment secret manager
 
 ## Branch and review
 
-All changes are on `caybr`, not `main`. Review with `git diff main...caybr`; only merge via reviewed pull request. Rootfs and credentials must never be committed.
+Security changes belong on `cyber`, not `main`. Review with
+`git diff main...cyber`; only merge via a reviewed pull request. Rootfs and
+credentials must never be committed.
