@@ -28,7 +28,7 @@ export function CtaButtons({
           buttonVariants({ variant: "ghost" }),
           "group/cta h-12 w-full justify-center gap-2 rounded-full px-6 text-base font-medium transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",
           tone === "hero"
-            ? "bg-brand-gradient text-white shadow-[0_18px_40px_-24px_var(--violet)] hover:brightness-110 hover:text-white"
+            ? "bg-blue text-white hover:bg-indigo hover:text-white"
             : "bg-white text-ink shadow-[0_18px_40px_-24px_rgb(255_255_255/0.5)] hover:bg-lavender hover:text-ink",
         )}
       >
