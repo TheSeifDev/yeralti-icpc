@@ -133,7 +133,12 @@ export function Navbar() {
 
           <nav
             aria-label={nav.primaryLabel}
-            className="hidden items-center gap-1 lg:flex"
+            className={cn(
+              "hidden items-center rounded-full border p-1 transition-colors duration-300 lg:flex",
+              onDark
+                ? "border-white/10 bg-white/[0.06]"
+                : "border-ink/10 bg-white/70 shadow-[0_18px_45px_-30px_rgb(11_16_51/0.45)]",
+            )}
           >
             {nav.links.map((link) => {
               const id = link.href.slice(1);
@@ -144,13 +149,13 @@ export function Navbar() {
                   href={link.href}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "relative flex h-10 items-center rounded-full px-3.5 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-current",
+                    "relative flex h-9 items-center rounded-full px-3.5 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-current",
                     onDark
                       ? isActive
-                        ? "text-white"
+                        ? "bg-white/12 text-white"
                         : "text-white/65 hover:text-white"
                       : isActive
-                        ? "text-ink"
+                        ? "bg-white text-ink shadow-[0_8px_20px_-14px_rgb(11_16_51/0.35)]"
                         : "text-ink/60 hover:text-ink",
                   )}
                 >
