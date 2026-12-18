@@ -1,9 +1,9 @@
-import type { UserRole } from "../auth/guards";
+import type { Role } from "@/shared/schemas";
 
 export interface AuditEvent {
   timestampIso: string;
   actorId: string;
-  actorRole: UserRole;
+  actorRole: Role;
   action: "contest.create" | "problem.upsert" | "team.export_csv" | "zip.validate";
   target: string;
   outcome: "allow" | "deny";

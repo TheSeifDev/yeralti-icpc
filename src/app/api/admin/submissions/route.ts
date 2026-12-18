@@ -1,23 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AuthError, requireRole, type SessionUser, type UserRole } from "@/server/auth/guards";
-
-function readSession(request: NextRequest): SessionUser | null {
-  const id = request.headers.get("x-user-id")?.trim();
-  const email = request.headers.get("x-user-email")?.trim();
-  const role = request.headers.get("x-user-role")?.trim() as UserRole | undefined;
-  if (!id || !email || !role) return null;
-  if (role !== "admin" && role !== "judge" && role !== "contestant") return null;
-  return { id, email, role, active: true };
-}
+import { requireRole } from "@/server/auth/guards";
+import { AppError } from "@/server/errors";
 
 export async function GET(request: NextRequest) {
   try {
-    requireRole(readSession(request), ["admin", "judge"]);
+    await requireRole(request, ["organizer"]);
     return NextResponse.json({ items: [] }, { status: 200 });
   } catch (err) {
-    if (err instanceof AuthError) {
-      return NextResponse.json({ error: err.code }, { status: err.status });
+    if (err instanceof AppError) {
+      return NextResponse.json(
+        { error: { code: err.code, message: err.message } },
+        { status: err.status },
+      );
     }
-    return NextResponse.json({ error: "INTERNAL_ERROR" }, { status: 500 });
+    return NextResponse.json(
+      { error: { code: "INTERNAL_ERROR", message: "Internal error" } },
+      { status: 500 },
+    );
   }
 }

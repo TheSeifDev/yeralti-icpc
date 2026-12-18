@@ -1,38 +1,25 @@
-export type UserRole = "admin" | "judge" | "contestant";
+import { AppError } from "@/server/errors";
 
-export interface SessionUser {
-  id: string;
-  email: string;
-  role: UserRole;
-  active: boolean;
-}
+export type Session = {
+  teamId: string;
+  role: "contestant" | "organizer";
+};
 
-export class AuthError extends Error {
-  public readonly status: number;
-  public readonly code: string;
-
-  constructor(message: string, status: number, code: string) {
-    super(message);
-    this.name = "AuthError";
-    this.status = status;
-    this.code = code;
+// Dev-only stub until F2 replaces it. In production it fails closed instead of trusting headers.
+export async function requireRole(req: Request, roles: Session["role"][]): Promise<Session> {
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError("AUTH_STUB_DISABLED", 503, "Development auth stub is disabled in production");
   }
-}
 
-export function requireAuthenticatedUser(user: SessionUser | null | undefined): SessionUser {
-  if (!user || !user.id || !user.active) {
-    throw new AuthError("Authentication required", 401, "UNAUTHENTICATED");
-  }
-  return user;
-}
+  const teamId = req.headers.get("x-dev-team")?.trim() ?? "";
+  const role = req.headers.get("x-dev-role")?.trim();
 
-export function requireRole(
-  user: SessionUser | null | undefined,
-  allowedRoles: readonly UserRole[]
-): SessionUser {
-  const authed = requireAuthenticatedUser(user);
-  if (!allowedRoles.includes(authed.role)) {
-    throw new AuthError("Forbidden for current role", 403, "FORBIDDEN_ROLE");
+  if (!teamId || (role !== "contestant" && role !== "organizer")) {
+    throw new AppError("UNAUTHENTICATED", 401, "Authentication required");
   }
-  return authed;
+  if (!roles.includes(role)) {
+    throw new AppError("FORBIDDEN", 403, "Forbidden for current role");
+  }
+
+  return { teamId, role };
 }

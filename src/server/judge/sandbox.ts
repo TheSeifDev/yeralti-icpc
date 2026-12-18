@@ -1,4 +1,4 @@
-import type { SupportedLanguage, Verdict } from "@/shared/contracts";
+import type { Language, Verdict } from "@/shared/schemas";
 
 export interface SandboxLimits {
   timeLimitMs: number;
@@ -8,7 +8,7 @@ export interface SandboxLimits {
 }
 
 export interface SandboxExecutionInput {
-  language: SupportedLanguage;
+  language: Language;
   sourceCode: string;
   stdin: string;
   limits: SandboxLimits;
