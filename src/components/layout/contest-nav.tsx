@@ -24,6 +24,8 @@ function NavLinks({ pathname }: { pathname: string | null }) {
           <Link
             key={link.href}
             href={link.href}
+            aria-label={link.label}
+            title={link.label}
             aria-current={active ? "page" : undefined}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
@@ -33,7 +35,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             )}
           >
             <Icon className="size-4" aria-hidden />
-            <span>{link.label}</span>
+            <span className="hidden sm:inline">{link.label}</span>
           </Link>
         );
       })}
