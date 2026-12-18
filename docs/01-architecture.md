@@ -68,6 +68,7 @@ Redis, mandatory Docker, and a separate state-management library are not needed 
 | alerts | id, problem_id, sub_a, sub_b, score, matches_json, reason, status, explanation_requested_at, team_reply, decided_by, decided_at |
 | audit_log | id, actor_id, action, target, meta_json, at |
 | rate_limits | key, window_start, count (primary key `(key, window_start)`) |
+| worker_heartbeats | id, last_heartbeat_at, current_submission_id |
 
 Enums are PostgreSQL enums: `role`, `language` (`cpp` / `python`), `submission_status`, `verdict`, `submission_kind`, `validation_status`, `alert_status`.
 
@@ -77,7 +78,13 @@ Validation submissions (`kind = 'validation'`) use the organizer account, are ju
 
 ## Live updates
 
-The worker sends `NOTIFY submission_changed`. The server listens through one shared connection and sends updates only to the team that owns the submission. The client falls back to polling every three seconds.
+The worker sends `NOTIFY submission_changed`. The server listens through one shared connection and sends `submission` SSE events carrying only `{id,status,verdict}` to the team that owns the submission, plus a `: keep-alive` comment every 15 seconds. The client falls back to polling `/api/submissions` every three seconds if the stream disconnects. Scoreboard payloads are computed server-side, so frozen submissions never expose hidden verdicts to contestants.
+
+## Worker and sandbox
+
+- `src/worker/sandbox.ts` is the only place user code runs. It spawns `isolate` with `execFile` and an argument array, uses a fresh box per test, keeps expected outputs on the host, and cleans up best-effort.
+- `FAKE_SANDBOX=1` simulates compile/run outcomes without executing user code. It is for local development and tests only; the worker refuses to start with it when `NODE_ENV=production`.
+- Queue claims use `FOR UPDATE SKIP LOCKED` with round-robin fairness by `teams.last_served_at`, leases are extended by a heartbeat, and expired leases are reaped back to `queued` until the attempt limit is reached (`system_error` after three attempts). Verdict writes are guarded by submission id and attempt.
 
 ## Memory budget for the 2 GB server
 
