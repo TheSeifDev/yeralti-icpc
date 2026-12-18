@@ -203,6 +203,12 @@ export const rateLimits = pgTable(
   ],
 );
 
+export const workerHeartbeats = pgTable("worker_heartbeats", {
+  id: text("id").primaryKey(),
+  lastHeartbeatAt: timestamp("last_heartbeat_at", { withTimezone: true }).notNull(),
+  currentSubmissionId: uuid("current_submission_id"),
+});
+
 export type ContestRow = typeof contests.$inferSelect;
 export type ProblemRow = typeof problems.$inferSelect;
 export type TestCaseRow = typeof testCases.$inferInsert;
@@ -213,3 +219,4 @@ export type SubmissionRow = typeof submissions.$inferSelect;
 export type AlertRow = typeof alerts.$inferSelect;
 export type AuditLogRow = typeof auditLog.$inferSelect;
 export type RateLimitRow = typeof rateLimits.$inferSelect;
+export type WorkerHeartbeatRow = typeof workerHeartbeats.$inferSelect;
