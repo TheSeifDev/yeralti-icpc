@@ -15,7 +15,10 @@ export function SimilarityReview() {
       aria-labelledby="similarity-heading"
       className="relative scroll-mt-24 px-4 py-10 sm:px-6 sm:py-14"
     >
-      <div className="panel-aurora relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-white/10 px-5 py-16 text-white shadow-[0_50px_120px_-60px_var(--indigo)] sm:px-10 sm:py-20 lg:px-14 lg:py-24">
+      <div
+        data-nav-dark
+        className="panel-aurora relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-white/10 px-5 py-16 text-white shadow-[0_50px_120px_-60px_var(--indigo)] sm:px-10 sm:py-20 lg:px-14 lg:py-24"
+      >
         <div
           aria-hidden="true"
           className="grid-lines-dark pointer-events-none absolute inset-0 opacity-45"

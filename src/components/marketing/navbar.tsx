@@ -27,8 +27,8 @@ const SCROLL_SPY_ORDER = [
 ] as const;
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [onDark, setOnDark] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,6 @@ export function Navbar() {
 
     const update = () => {
       frame = 0;
-      setScrolled(window.scrollY > 24);
 
       let current = "";
       for (const id of SCROLL_SPY_ORDER) {
@@ -48,6 +47,39 @@ export function Navbar() {
         }
       }
       setActive(current);
+
+      const navY = 44;
+      let dark = false;
+      const hero = document.getElementById("top");
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        const offset = navY - rect.top;
+        if (offset >= 0 && offset < rect.height * 0.8) dark = true;
+      }
+      if (!dark) {
+        for (const panel of document.querySelectorAll<HTMLElement>(
+          "[data-nav-dark]",
+        )) {
+          const rect = panel.getBoundingClientRect();
+          if (rect.top <= navY && rect.bottom >= navY) {
+            dark = true;
+            break;
+          }
+        }
+      }
+      if (!dark) {
+        const cta = document.querySelector<HTMLElement>(".cta-aurora");
+        if (cta) {
+          const rect = cta.getBoundingClientRect();
+          if (
+            rect.top <= navY - rect.height * 0.14 &&
+            rect.bottom >= navY
+          ) {
+            dark = true;
+          }
+        }
+      }
+      setOnDark(dark);
     };
 
     const requestUpdate = () => {
@@ -69,26 +101,31 @@ export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4">
       <div className="mx-auto max-w-6xl">
-        <div
-          className={cn(
-            "flex h-14 items-center justify-between gap-3 rounded-full border pr-2 pl-3 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-4",
-            scrolled
-              ? "border-white/15 bg-navy shadow-[0_22px_60px_-24px_rgb(7_11_42/0.95)]"
-              : "border-white/10 bg-navy/40",
-          )}
-        >
+        <div className="flex h-14 items-center justify-between gap-3">
           <a
             href="#top"
-            className="group flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="group flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-current"
           >
             <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-xl bg-brand-gradient text-white shadow-[0_8px_24px_-8px_var(--indigo)] ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-105">
               <Gavel className="size-[18px]" aria-hidden="true" />
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-white">
+              <span
+                className={cn(
+                  "text-[15px] font-semibold tracking-[-0.01em] transition-colors duration-300",
+                  onDark ? "text-white" : "text-ink",
+                )}
+              >
                 {brand.name}
               </span>
-              <span className="hidden items-center rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-white/70 uppercase sm:inline-flex">
+              <span
+                className={cn(
+                  "hidden items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 sm:inline-flex",
+                  onDark
+                    ? "border-white/15 bg-white/10 text-white/70"
+                    : "border-ink/15 bg-ink/5 text-ink/60",
+                )}
+              >
                 {brand.badge}
               </span>
             </span>
@@ -96,7 +133,7 @@ export function Navbar() {
 
           <nav
             aria-label={nav.primaryLabel}
-            className="hidden items-center rounded-full border border-white/10 bg-white/[0.04] p-1 lg:flex"
+            className="hidden items-center gap-1 lg:flex"
           >
             {nav.links.map((link) => {
               const id = link.href.slice(1);
@@ -107,17 +144,22 @@ export function Navbar() {
                   href={link.href}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "relative flex h-9 items-center rounded-full px-3.5 text-[13px] font-medium outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-white/70",
-                    isActive
-                      ? "bg-white/12 text-white"
-                      : "text-white/65 hover:text-white",
+                    "relative flex h-10 items-center rounded-full px-3.5 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-current",
+                    onDark
+                      ? isActive
+                        ? "text-white"
+                        : "text-white/65 hover:text-white"
+                      : isActive
+                        ? "text-ink"
+                        : "text-ink/60 hover:text-ink",
                   )}
                 >
                   {link.label}
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-lavender transition-all duration-300",
+                      "absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full transition-all duration-300",
+                      onDark ? "bg-lavender" : "bg-indigo",
                       isActive ? "scale-100 opacity-100" : "scale-0 opacity-0",
                     )}
                   />
@@ -126,11 +168,16 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-1.5 lg:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <Link
               href={nav.login.href}
               prefetch={false}
-              className="inline-flex h-10 items-center rounded-full px-3.5 text-[13px] font-medium text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className={cn(
+                "inline-flex h-10 items-center rounded-full border px-4 text-[13px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current",
+                onDark
+                  ? "border-white/15 bg-white/10 text-white hover:bg-white/20"
+                  : "border-ink/10 bg-white/80 text-ink shadow-[0_10px_30px_-18px_rgb(11_16_51/0.45)] hover:bg-white",
+              )}
             >
               {nav.login.label}
             </Link>
@@ -139,7 +186,10 @@ export function Navbar() {
               prefetch={false}
               className={cn(
                 buttonVariants({ variant: "ghost" }),
-                "group h-10 rounded-full border border-white/15 bg-white px-4 text-[13px] font-semibold text-ink shadow-[0_10px_30px_-14px_rgb(255_255_255/0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-lavender focus-visible:ring-white/70",
+                "group h-10 rounded-full px-4 text-[13px] font-semibold transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-current",
+                onDark
+                  ? "bg-white text-ink shadow-[0_10px_30px_-14px_rgb(255_255_255/0.8)] hover:bg-lavender"
+                  : "bg-ink text-white shadow-[0_14px_36px_-18px_rgb(11_16_51/0.6)] hover:bg-indigo",
               )}
             >
               {nav.cta.label}
@@ -153,7 +203,12 @@ export function Navbar() {
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
               aria-label={nav.menuLabel}
-              className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:hidden"
+              className={cn(
+                "flex size-10 items-center justify-center rounded-full border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden",
+                onDark
+                  ? "border-white/15 bg-white/10 text-white hover:bg-white/20"
+                  : "border-ink/10 bg-white/80 text-ink shadow-[0_10px_30px_-18px_rgb(11_16_51/0.45)] hover:bg-white",
+              )}
             >
               <MenuIcon className="size-5" aria-hidden="true" />
             </SheetTrigger>
