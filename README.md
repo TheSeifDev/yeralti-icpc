@@ -32,7 +32,7 @@ The security components and their host requirements are documented in [SECURITY.
 
 ## Requirements
 
-- Node.js and npm for the web interface.
+- Node.js 24 and pnpm (via Corepack) for the web interface.
 - Python 3 for similarity tooling and unit tests.
 - Linux with `unshare`, GNU `timeout`, `chroot`, `mount`, and util-linux `setpriv` for sandbox integration.
 - A trusted minimal root filesystem and a delegated cgroup v2 subtree before the runner can execute submissions.
@@ -42,8 +42,9 @@ The sandbox runner intentionally refuses to execute code until its isolation con
 ## Run the web interface
 
 ```bash
-npm ci
-npm run dev
+corepack enable pnpm
+pnpm install
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in a browser.
@@ -51,10 +52,12 @@ Open [http://localhost:3000](http://localhost:3000) in a browser.
 Available project scripts:
 
 ```bash
-npm run dev      # Start the local development server
-npm run lint     # Run ESLint
-npm run build    # Build the production web application
-npm run start    # Start the production server after building
+pnpm dev         # Start the local development server
+pnpm lint        # Run ESLint
+pnpm check       # TypeScript, ESLint, and Vitest
+pnpm build       # Build the production web application
+pnpm start       # Start the production server after building
+pnpm db:migrate  # Apply Drizzle migrations (configured in S3)
 ```
 
 ## Run the tests
@@ -105,13 +108,15 @@ Keep root filesystems, API credentials, local `.env` files, and runtime artifact
 ## Repository layout
 
 ```text
-app/                         Next.js application
-components/                  Shared interface components
-sandbox/run_code.sh           Fail-closed Linux execution runner
-sandbox/tests/                Sandbox integration checks
-similarity/fingerprint.py     Source fingerprinting utility
-apis/                         External API clients and smoke check
-tests/                        Offline Python unit tests
-docs/                         Project specifications and team planning
-SECURITY.md                   Sandbox and secrets setup guide
+src/app/                     Next.js application (App Router)
+src/components/              Shared interface components
+src/server/                  Server-only auth, services, similarity, notify
+src/config.ts                Shared limits and timing constants
+sandbox/run_code.sh          Fail-closed Linux execution runner
+sandbox/tests/               Sandbox integration checks
+similarity/fingerprint.py    Source fingerprinting utility
+apis/                        External API clients and smoke check
+tests/                       Offline Python unit tests
+docs/                        Project specifications and team planning
+SECURITY.md                  Sandbox and secrets setup guide
 ```

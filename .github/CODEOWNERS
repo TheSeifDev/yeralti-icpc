@@ -1,24 +1,27 @@
-# استبدلوا الأسماء بحسابات GitHub الحقيقية
-*                                   @seif-handle
-/src/worker/                        @seif-handle
-/src/server/judge/                  @seif-handle
-/src/server/db/                     @seif-handle
-/src/shared/                        @seif-handle
-/src/server/services/submissions.ts @seif-handle
-/src/app/(contest)/                 @seif-handle
-/src/components/                    @seif-handle
-/scripts/                           @seif-handle
-/package.json                       @seif-handle
-/pnpm-lock.yaml                     @seif-handle
+# Owners follow 00-TEAM.md. Replace @nada-handle with Nada's GitHub username.
+*                                   @TheSeifDev
+/src/worker/                        @TheSeifDev
+/src/server/judge/                  @TheSeifDev
+/src/server/db/                     @TheSeifDev
+/src/shared/                        @TheSeifDev
+/src/server/errors.ts               @TheSeifDev
+/src/config.ts                      @TheSeifDev
+/src/server/services/submissions.ts @TheSeifDev
+/src/app/(contest)/                 @TheSeifDev
+/src/app/(admin)/health/            @TheSeifDev
+/src/components/                    @TheSeifDev
+/scripts/                           @TheSeifDev
+/package.json                       @TheSeifDev
+/pnpm-lock.yaml                     @TheSeifDev
 
-/src/server/auth/                   @salsabeel-handle
-/src/proxy.ts                       @salsabeel-handle
-/next.config.ts                     @salsabeel-handle
-/src/server/zip.ts                  @salsabeel-handle
-/src/server/csv.ts                  @salsabeel-handle
-/src/app/(auth)/                    @salsabeel-handle
-/src/app/(admin)/                   @salsabeel-handle
-/tests/attacks/                     @salsabeel-handle
+/src/server/auth/                   @Salsabil-Ofl
+/src/proxy.ts                       @Salsabil-Ofl
+/next.config.ts                     @Salsabil-Ofl
+/src/server/zip.ts                  @Salsabil-Ofl
+/src/server/csv.ts                  @Salsabil-Ofl
+/src/app/(auth)/                    @Salsabil-Ofl
+/src/app/(admin)/                   @Salsabil-Ofl
+/tests/attacks/                     @Salsabil-Ofl
 
 /src/server/similarity/             @nada-handle
 /src/server/notify/                 @nada-handle
