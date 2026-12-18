@@ -49,7 +49,7 @@ export function Hero() {
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
 
-          <h1 className="mt-8 text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white min-[380px]:text-[2.25rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem]">
+          <h1 className="mt-8 text-[1.85rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white min-[420px]:text-[2.25rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem]">
             <span className="hero-title-line block">{hero.title}</span>
             <span className="hero-title-line text-accent-gradient block italic">
               {hero.titleAccent}

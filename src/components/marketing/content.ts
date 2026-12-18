@@ -26,6 +26,9 @@ export const content = {
     name: "Yeraltı Judge",
     tagline: "A lightweight programming contest judge for university ICPC clubs.",
   },
+  a11y: {
+    skipToContent: "Skip to content",
+  },
   nav: {
     links: [
       { label: "Features", href: "#features" },
@@ -38,6 +41,9 @@ export const content = {
     cta: { label: "Join a contest", href: "/login" } satisfies LinkItem,
     menuLabel: "Open menu",
     menuTitle: "Menu",
+    menuDescription: "Site navigation",
+    primaryLabel: "Primary",
+    mobileLabel: "Mobile",
   },
   hero: {
     badge: {

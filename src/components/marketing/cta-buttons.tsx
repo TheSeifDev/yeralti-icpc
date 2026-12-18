@@ -16,6 +16,7 @@ export function CtaButtons({ className }: { className?: string }) {
     >
       <Link
         href={primaryCta.href}
+        prefetch={false}
         className={cn(
           buttonVariants({ variant: "ghost" }),
           "group/cta relative isolate h-12 w-full justify-center gap-2 rounded-full border-0 bg-brand-gradient px-6 text-base font-medium text-white transition-transform duration-200 after:absolute after:inset-0 after:-z-10 after:rounded-full after:bg-brand-gradient after:opacity-60 after:blur-lg after:transition-opacity hover:-translate-y-0.5 hover:after:opacity-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",

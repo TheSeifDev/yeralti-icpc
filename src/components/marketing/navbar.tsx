@@ -50,7 +50,7 @@ export function Navbar() {
           </span>
         </a>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label={nav.primaryLabel} className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {nav.links.map((link) => (
               <li key={link.href}>
@@ -68,12 +68,14 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             href={nav.login.href}
+            prefetch={false}
             className="rounded-md px-2 py-1.5 text-sm text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
           >
             {nav.login.label}
           </Link>
           <Link
             href={nav.cta.href}
+            prefetch={false}
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "h-11 rounded-full bg-white px-5 text-sm font-medium text-ink transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy",
@@ -97,10 +99,10 @@ export function Navbar() {
             <SheetHeader>
               <SheetTitle className="text-ink">{nav.menuTitle}</SheetTitle>
               <SheetDescription className="sr-only">
-                Site navigation
+                {nav.menuDescription}
               </SheetDescription>
             </SheetHeader>
-            <nav aria-label="Mobile" className="px-4">
+            <nav aria-label={nav.mobileLabel} className="px-4">
               <ul className="flex flex-col">
                 {nav.links.map((link) => (
                   <li key={link.href} className="border-b border-ink/10">
@@ -116,13 +118,13 @@ export function Navbar() {
             </nav>
             <div className="mt-auto flex flex-col gap-3 p-4">
               <SheetClose
-                render={<Link href={nav.login.href} />}
+                render={<Link href={nav.login.href} prefetch={false} />}
                 className="flex h-12 w-full items-center justify-center rounded-full border border-ink/15 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo"
               >
                 {nav.login.label}
               </SheetClose>
               <SheetClose
-                render={<Link href={nav.cta.href} />}
+                render={<Link href={nav.cta.href} prefetch={false} />}
                 className="flex h-12 w-full items-center justify-center rounded-full bg-brand-gradient text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo focus-visible:ring-offset-2"
               >
                 {nav.cta.label}

@@ -7,8 +7,6 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ANCHOR_OFFSET = -88;
-
 export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     const reducedMotion = window.matchMedia(
@@ -38,7 +36,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       const element = document.querySelector(hash);
       if (!(element instanceof HTMLElement)) return;
       event.preventDefault();
-      lenis.scrollTo(element, { offset: ANCHOR_OFFSET });
+      lenis.scrollTo(element);
       window.history.replaceState(null, "", hash);
     };
     document.addEventListener("click", onClick);
@@ -53,6 +51,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       document.removeEventListener("click", onClick);
       lenis.off("scroll", onScroll);
       gsap.ticker.remove(update);
+      gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
     };
   }, []);
