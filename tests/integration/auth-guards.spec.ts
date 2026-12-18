@@ -1,28 +1,51 @@
-import assert from "node:assert/strict";
-import { AuthError, requireAuthenticatedUser, requireRole } from "../../src/server/auth/guards";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { requireRole } from "../../src/server/auth/guards";
 import { toSafeCsv } from "../../src/server/csv";
+import { AppError } from "../../src/server/errors";
 
-assert.throws(
-  () => requireAuthenticatedUser(null),
-  (err: unknown) => err instanceof AuthError && err.status === 401
-);
+function devRequest(headers: Record<string, string>) {
+  return new Request("http://localhost/api/test", { headers });
+}
 
-assert.throws(
-  () =>
-    requireRole(
-      { id: "u1", email: "t@yeralti.local", role: "contestant", active: true },
-      ["admin"]
-    ),
-  (err: unknown) => err instanceof AuthError && err.status === 403
-);
+describe("requireRole dev stub", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
-const admin = requireRole(
-  { id: "a1", email: "admin@yeralti.local", role: "admin", active: true },
-  ["admin", "judge"]
-);
-assert.equal(admin.id, "a1");
+  it("rejects missing dev headers with 401", async () => {
+    const error = await requireRole(devRequest({}), ["contestant"]).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).status).toBe(401);
+  });
 
-const csv = toSafeCsv(["team", "formula"], [["Alpha", "=cmd|'/C calc'!A0"]]);
-assert.ok(csv.includes("\"'=cmd"), "CSV formula injection must be neutralized");
+  it("rejects a role not in the allowed list with 403", async () => {
+    const request = devRequest({ "x-dev-team": "team-1", "x-dev-role": "contestant" });
+    const error = await requireRole(request, ["organizer"]).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).status).toBe(403);
+  });
 
-console.log("auth-guards integration check passed");
+  it("returns the session for an allowed dev role", async () => {
+    const request = devRequest({ "x-dev-team": "team-1", "x-dev-role": "organizer" });
+    await expect(requireRole(request, ["organizer"])).resolves.toEqual({
+      teamId: "team-1",
+      role: "organizer",
+    });
+  });
+
+  it("fails closed in production even with dev headers", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const request = devRequest({ "x-dev-team": "team-1", "x-dev-role": "organizer" });
+    const error = await requireRole(request, ["organizer"]).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).status).toBe(503);
+    expect((error as AppError).code).toBe("AUTH_STUB_DISABLED");
+  });
+});
+
+describe("csv export", () => {
+  it("neutralizes formula injection", () => {
+    const csv = toSafeCsv(["team", "formula"], [["Alpha", "=cmd|'/C calc'!A0"]]);
+    expect(csv.includes("\"'=cmd")).toBe(true);
+  });
+});
