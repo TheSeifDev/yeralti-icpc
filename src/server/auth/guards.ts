@@ -1,23 +1,38 @@
-import { AppError } from "@/server/errors";
+export type UserRole = "admin" | "judge" | "contestant";
 
-export type Session = { teamId: string; role: "contestant" | "organizer" };
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: UserRole;
+  active: boolean;
+}
 
-export async function requireRole(
-  req: Request,
-  roles: Session["role"][],
-): Promise<Session> {
-  if (process.env.NODE_ENV === "production") {
-    throw new AppError("AUTH_STUB_DISABLED", 503);
+export class AuthError extends Error {
+  public readonly status: number;
+  public readonly code: string;
+
+  constructor(message: string, status: number, code: string) {
+    super(message);
+    this.name = "AuthError";
+    this.status = status;
+    this.code = code;
   }
+}
 
-  const teamId = req.headers.get("x-dev-team");
-  const role = req.headers.get("x-dev-role");
-  if (!teamId || (role !== "contestant" && role !== "organizer")) {
-    throw new AppError("UNAUTHORIZED", 401);
+export function requireAuthenticatedUser(user: SessionUser | null | undefined): SessionUser {
+  if (!user || !user.id || !user.active) {
+    throw new AuthError("Authentication required", 401, "UNAUTHENTICATED");
   }
-  if (!roles.includes(role)) {
-    throw new AppError("FORBIDDEN", 403);
-  }
+  return user;
+}
 
-  return { teamId, role };
+export function requireRole(
+  user: SessionUser | null | undefined,
+  allowedRoles: readonly UserRole[]
+): SessionUser {
+  const authed = requireAuthenticatedUser(user);
+  if (!allowedRoles.includes(authed.role)) {
+    throw new AuthError("Forbidden for current role", 403, "FORBIDDEN_ROLE");
+  }
+  return authed;
 }
