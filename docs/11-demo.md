@@ -1,21 +1,26 @@
-# العرض (3–5 دقايق)
-1. المشكلة (30 ث).
-2. المنظم يضيف مسألة ويتأكد منها بالحل المرجعي.
-3. فريق يسلّم ونشوف الحالة حية.
-4. 100 تسليمة والطابور بيقل.
-5. infinite loop → TLE والباقي شغال.
-6. منسوخين يظهروا بالسبب، ومستقلين من غير تنبيه.
-7. العيوب وخطة التطوير.
+# Demo plan (3–5 minutes)
 
-| المعيار | الوزن | الدليل |
-|---|---|---|
-| التأثير | 30% | مشكلة نوادي ICPC |
-| المعمارية والكود | 25% | طابور، lease، تيستات |
-| UI/UX | 20% | حالة حية وترتيب مفهوم |
-| الأمان | 15% | نتايج اختبارات الهجوم |
-| العرض | 10% | سيناريو واضح |
+1. State the problem (30 seconds).
+2. The organizer adds a problem and validates it with a reference solution.
+3. A team submits code; show the status updating live.
+4. Submit 100 solutions and show the queue shrinking.
+5. Submit an infinite loop; show TLE while other work continues.
+6. Show similar submissions with an explanation, without flagging independent solutions.
+7. Close with current limitations and the development plan.
 
-- **ليه مش DOMjudge؟** قوي ومجرب؛ إحنا بنستهدف تجهيز أبسط ومراجعة تشابه مشروحة.
-- **بتكشفوا الـ AI؟** لأ.
-- **لو ظلمتوا حد؟** مفيش عقوبة تلقائية، وفيه رد وسجل قرار.
-- **بيستحمل كام؟** رقم اختبار الضغط الفعلي بس.
+## Judging criteria
+
+| Criterion | Weight | Evidence |
+|---|---:|---|
+| Impact | 30% | Problem faced by ICPC clubs |
+| Architecture and code | 25% | Queue, leases, and tests |
+| UI/UX | 20% | Live status and clear standings |
+| Security | 15% | Results of attack tests |
+| Presentation | 10% | Clear demo flow |
+
+## Suggested answers
+
+- **Why not DOMjudge?** DOMjudge is mature and well-tested. This project targets a simpler setup with explainable similarity review.
+- **Do you detect AI use?** No.
+- **What if a similarity alert is wrong?** There is no automatic penalty. Teams can respond, and the decision is logged.
+- **How many submissions can it handle?** Report only the measured load-test result.
