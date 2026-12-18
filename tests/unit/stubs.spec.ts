@@ -13,15 +13,15 @@ describe("stub contracts", () => {
     await expect(notify("alert_created", { alertId: "a-1" })).resolves.toBeUndefined();
   });
 
-  it("enqueueValidation fails closed with NOT_IMPLEMENTED", async () => {
+  it("enqueueValidation rejects a malformed actor id before touching storage", async () => {
     const error = await enqueueValidation({
-      problemId: "p-1",
+      problemId: "00000000-0000-4000-8000-000000000002",
       language: "cpp",
       code: "int main(){}",
       actorId: "organizer-1",
     }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AppError);
-    expect((error as AppError).code).toBe("NOT_IMPLEMENTED");
-    expect((error as AppError).status).toBe(501);
+    expect((error as AppError).code).toBe("UNAUTHENTICATED");
+    expect((error as AppError).status).toBe(401);
   });
 });
