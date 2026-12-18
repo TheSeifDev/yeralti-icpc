@@ -1,0 +1,7 @@
+{
+  "event": "similarity.flagged",
+  "contestId": "contest_demo",
+  "pairId": "P-02",
+  "score": 0.94,
+  "requiresReview": true
+}
