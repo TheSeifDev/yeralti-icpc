@@ -7,6 +7,7 @@ import { MousePointer2 } from "lucide-react";
 import { content } from "./content";
 
 type TargetKey = "heading" | "cta" | "console";
+type Point = { x: number; y: number };
 
 const SELECTIONS: {
   key: TargetKey;
@@ -130,64 +131,58 @@ export function FloatingTags() {
         active = false;
         gsap.set([cursorA, cursorB], { x: 0, y: 0 });
         gsap.set([rippleA, rippleB], { opacity: 0, scale: 0.35 });
-        gsap.set(boxes, { opacity: 0, scale: 0.96 });
+        gsap.set(boxes, { opacity: 0, scale: 0.94 });
         setBoxGeometry(true);
 
         const rootRect = root.getBoundingClientRect();
-        const originA = cursorA.getBoundingClientRect();
-        const originB = cursorB.getBoundingClientRect();
-        const intoRoot = (rect: DOMRect) => ({
+        const intoRoot = (rect: DOMRect): Point => ({
           x: rect.left - rootRect.left,
           y: rect.top - rootRect.top,
         });
-        const startA = intoRoot(originA);
-        const startB = intoRoot(originB);
-        const offset = (
-          point: { x: number; y: number },
-          start: { x: number; y: number },
-        ) => ({ x: point.x - start.x, y: point.y - start.y });
+        const startA = intoRoot(cursorA.getBoundingClientRect());
+        const startB = intoRoot(cursorB.getBoundingClientRect());
+        const offset = (point: Point, start: Point): Point => ({
+          x: point.x - start.x,
+          y: point.y - start.y,
+        });
 
         const rectOf = (key: TargetKey) => {
           const rect = entryFor(key).el.getBoundingClientRect();
+          const rootNow = root.getBoundingClientRect();
           return {
-            left: rect.left - rootRect.left,
-            top: rect.top - rootRect.top,
+            left: rect.left - rootNow.left,
+            top: rect.top - rootNow.top,
             width: rect.width,
             height: rect.height,
           };
         };
-        const heading = rectOf("heading");
-        const cta = rectOf("cta");
-        const consoleRect = rectOf("console");
 
-        const toHeading = offset(
-          {
-            x: heading.left + 14,
-            y: heading.top + heading.height - 46,
-          },
-          startA,
-        );
-        const toCta = offset(
-          {
-            x: cta.left - 8,
-            y: cta.top + cta.height + 6,
-          },
-          startB,
-        );
-        const toConsoleA = offset(
-          {
-            x: consoleRect.left + 56,
-            y: consoleRect.top + 30,
-          },
-          startA,
-        );
-        const toConsoleB = offset(
-          {
-            x: consoleRect.left + consoleRect.width - 48,
-            y: consoleRect.top + 120,
-          },
-          startB,
-        );
+        const headingTargetA = () => {
+          const rect = rectOf("heading");
+          return offset(
+            { x: rect.left + 14, y: rect.top + rect.height - 46 },
+            startA,
+          );
+        };
+        const ctaTargetB = () => {
+          const rect = rectOf("cta");
+          return offset(
+            { x: rect.left - 8, y: rect.top + rect.height + 6 },
+            startB,
+          );
+        };
+        const consoleTargetA = () => {
+          const rect = rectOf("console");
+          return offset({ x: rect.left + 56, y: rect.top + 30 }, startA);
+        };
+        const consoleTargetB = () => {
+          const rect = rectOf("console");
+          return offset(
+            { x: rect.left + rect.width - 48, y: rect.top + 120 },
+            startB,
+          );
+        };
+        const rest = (): Point => ({ x: 0, y: 0 });
 
         const headingBox = entryFor("heading").box;
         const ctaBox = entryFor("cta").box;
@@ -195,67 +190,146 @@ export function FloatingTags() {
 
         timeline = gsap.timeline({
           repeat: -1,
-          repeatDelay: 0.7,
+          repeatDelay: 0.35,
           defaults: { ease: "power2.inOut" },
         });
 
+        const fly = (
+          cursor: HTMLElement,
+          from: () => Point,
+          to: () => Point,
+          duration: number,
+          bend: number,
+          at: number,
+        ) => {
+          const split = duration * 0.55;
+          const via = (): Point => {
+            const start = from();
+            const end = to();
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            const length = Math.hypot(dx, dy) || 1;
+            return {
+              x: (start.x + end.x) / 2 - (dy / length) * bend,
+              y: (start.y + end.y) / 2 + (dx / length) * bend,
+            };
+          };
+          timeline!
+            .to(
+              cursor,
+              {
+                x: () => via().x,
+                y: () => via().y,
+                duration: split,
+                ease: "sine.inOut",
+              },
+              at,
+            )
+            .to(
+              cursor,
+              {
+                x: () => to().x,
+                y: () => to().y,
+                duration: duration - split,
+                ease: "sine.inOut",
+              },
+              at + split,
+            );
+        };
+
+        const reveal = () => {
+          setBoxGeometry(true);
+          active = true;
+        };
+
+        fly(cursorA, rest, headingTargetA, 1.05, -20, 0.1);
+        fly(cursorB, rest, ctaTargetB, 1.02, 20, 0.6);
+
         timeline
-          .to({}, { duration: 0.35 })
-          .to(cursorA, { ...toHeading, duration: 1.5 }, 0.35)
-          .call(() => { active = true; }, undefined, 1.78)
+          .call(reveal, undefined, 1.16)
           .fromTo(
             rippleA,
             { scale: 0.35, opacity: 0.95 },
             {
               scale: 2.4,
               opacity: 0,
-              duration: 0.55,
+              duration: 0.5,
               ease: "power2.out",
               immediateRender: false,
             },
-            1.82,
+            1.2,
           )
-          .to(
+          .fromTo(
             headingBox,
-            { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" },
-            1.82,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.3,
+              ease: "power3.out",
+              immediateRender: false,
+            },
+            1.2,
           )
-          .to(cursorB, { ...toCta, duration: 1.5 }, 1.05)
+          .call(reveal, undefined, 1.64)
           .fromTo(
             rippleB,
             { scale: 0.35, opacity: 0.95 },
             {
               scale: 2.4,
               opacity: 0,
-              duration: 0.55,
+              duration: 0.5,
               ease: "power2.out",
               immediateRender: false,
             },
-            2.52,
+            1.68,
           )
-          .to(
+          .fromTo(
             ctaBox,
-            { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" },
-            2.52,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.3,
+              ease: "power3.out",
+              immediateRender: false,
+            },
+            1.68,
           )
           .to(
             [headingBox, ctaBox],
-            { opacity: 0, duration: 0.28, ease: "power2.in" },
-            4.15,
-          )
-          .to(cursorA, { ...toConsoleA, duration: 1.4 }, 4.4)
-          .to(cursorB, { ...toConsoleB, duration: 1.5 }, 4.45)
+            { opacity: 0, duration: 0.24, ease: "power2.in" },
+            3.0,
+          );
+
+        fly(cursorA, headingTargetA, consoleTargetA, 1.0, 22, 3.12);
+        fly(cursorB, ctaTargetB, consoleTargetB, 1.04, -22, 3.18);
+
+        timeline
+          .call(reveal, undefined, 4.22)
           .fromTo(
             rippleA,
             { scale: 0.35, opacity: 0.95 },
             {
               scale: 2.4,
               opacity: 0,
-              duration: 0.55,
+              duration: 0.5,
               ease: "power2.out",
               immediateRender: false,
             },
-            5.78,
+            4.26,
+          )
+          .fromTo(
+            consoleBox,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.34,
+              ease: "power3.out",
+              immediateRender: false,
+            },
+            4.26,
           )
           .fromTo(
             rippleB,
@@ -263,50 +337,49 @@ export function FloatingTags() {
             {
               scale: 2.4,
               opacity: 0,
-              duration: 0.55,
+              duration: 0.5,
               ease: "power2.out",
               immediateRender: false,
             },
-            5.92,
-          )
-          .to(
-            consoleBox,
-            { opacity: 1, scale: 1, duration: 0.32, ease: "power2.out" },
-            5.8,
+            4.38,
           )
           .to(
             cursorA,
             {
-              x: toConsoleA.x + 8,
-              y: toConsoleA.y - 6,
-              duration: 1.35,
+              x: () => consoleTargetA().x + 8,
+              y: () => consoleTargetA().y - 6,
+              duration: 0.85,
               ease: "sine.inOut",
               yoyo: true,
               repeat: 1,
             },
-            6.35,
+            4.46,
           )
           .to(
             cursorB,
             {
-              x: toConsoleB.x - 6,
-              y: toConsoleB.y + 4,
-              duration: 1.45,
+              x: () => consoleTargetB().x - 6,
+              y: () => consoleTargetB().y + 4,
+              duration: 0.88,
               ease: "sine.inOut",
               yoyo: true,
               repeat: 1,
             },
-            6.45,
+            4.52,
           )
-          .to(
-            consoleBox,
-            { opacity: 0, duration: 0.35, ease: "power2.in" },
-            9.45,
-          )
-          .call(() => { active = false; }, undefined, 9.82)
-          .to(cursorA, { x: 0, y: 0, duration: 1.8 }, 9.55)
-          .to(cursorB, { x: 0, y: 0, duration: 1.8 }, 9.6)
-          .set([rippleA, rippleB], { opacity: 0, scale: 0.35 }, 11.4);
+          .to(consoleBox, { opacity: 0, duration: 0.24, ease: "power2.in" }, 6.38)
+          .call(
+            () => {
+              active = false;
+            },
+            undefined,
+            6.64,
+          );
+
+        fly(cursorA, consoleTargetA, rest, 0.95, -16, 6.48);
+        fly(cursorB, consoleTargetB, rest, 1.0, 16, 6.52);
+
+        timeline.set([rippleA, rippleB], { opacity: 0, scale: 0.35 }, 7.56);
 
         if (document.hidden) timeline.pause();
       };
@@ -317,11 +390,8 @@ export function FloatingTags() {
         rebuildCall = gsap.delayedCall(0.18, build);
       };
 
-      const initCall = gsap.delayedCall(2.35, () => {
-        if (disposed) return;
-        started = true;
-        build();
-      });
+      started = true;
+      build();
 
       const observer = new ResizeObserver(() => {
         if (started) scheduleBuild();
@@ -330,7 +400,7 @@ export function FloatingTags() {
 
       const fontsReady = document.fonts?.ready;
       fontsReady?.then(() => {
-        if (started) scheduleBuild();
+        if (started && !disposed) setBoxGeometry(true);
       });
 
       const onVisibility = () => {
@@ -342,7 +412,6 @@ export function FloatingTags() {
 
       return () => {
         disposed = true;
-        initCall.kill();
         rebuildCall?.kill();
         timeline?.kill();
         observer.disconnect();
@@ -378,7 +447,7 @@ export function FloatingTags() {
           </span>
           <span
             data-size
-            className={`absolute -bottom-6 right-0 rounded-[4px] px-1 py-0.5 font-mono text-[9px] leading-none font-semibold whitespace-nowrap ${selection.chip}`}
+            className={`absolute right-0 -bottom-6 rounded-[4px] px-1 py-0.5 font-mono text-[9px] leading-none font-semibold whitespace-nowrap ${selection.chip}`}
           />
         </div>
       ))}
