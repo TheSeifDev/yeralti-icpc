@@ -1,0 +1,24 @@
+[Unit]
+Description=Yeralti Judge worker
+After=network-online.target postgresql.service isolate.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yeralti
+Group=yeralti
+WorkingDirectory=/srv/yeralti/app
+EnvironmentFile=/etc/yeralti/env
+ExecStart=/usr/bin/env pnpm worker
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=25
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/yeralti/app /srv/yeralti/data /var/local/lib/isolate
+
+[Install]
+WantedBy=multi-user.target

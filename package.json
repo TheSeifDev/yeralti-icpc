@@ -11,7 +11,8 @@
     "check": "next typegen && tsc --noEmit && eslint . && vitest run --passWithNoTests",
     "db:migrate": "drizzle-kit migrate",
     "worker": "tsx src/worker/index.ts",
-    "sandbox:smoke": "tsx scripts/sandbox-smoke.ts"
+    "sandbox:smoke": "tsx scripts/sandbox-smoke.ts",
+    "load": "tsx scripts/load.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
