@@ -1,0 +1,18 @@
+[
+  {
+    "pairId": "P-01",
+    "leftSubmissionId": "sub_101",
+    "rightSubmissionId": "sub_102",
+    "language": "cpp",
+    "expectedBand": "low",
+    "notes": "Different control flow and identifier naming"
+  },
+  {
+    "pairId": "P-02",
+    "leftSubmissionId": "sub_201",
+    "rightSubmissionId": "sub_202",
+    "language": "python",
+    "expectedBand": "high",
+    "notes": "High normalized AST overlap for reviewer verification"
+  }
+]
