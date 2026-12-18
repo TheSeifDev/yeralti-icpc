@@ -66,6 +66,8 @@ def serpapi_search(query: str, num_results: int = 4):
             params={"engine": "google", "q": query.strip(), "api_key": SERPAPI_KEY, "num": num_results},
             timeout=15
         )
+        if r.status_code == 401:
+            return [], "مفتاح SERPAPI_API_KEY غير صالح أو منتهي (401). حدّثه في .env ثم أعد التشغيل."
         data = r.json()
         if "error" in data:
             return [], f"خطأ من SerpApi: {data['error']}"
@@ -470,6 +472,32 @@ def save_chat(c):
     with open(p, "w", encoding="utf-8") as f:
         json.dump(c, f, ensure_ascii=False, indent=2)
 
+
+def inspect_github_branches(fetch_remote: bool = False):
+    repo = Path(REPO_PATH)
+    if not (repo / ".git").exists():
+        return {"ok": False, "error": "المستودع غير مهيأ بـ Git", "branches": []}
+    try:
+        if fetch_remote:
+            subprocess.run(["git", "-C", str(repo), "fetch", "--all", "--prune"], timeout=15, check=False, capture_output=True)
+        remotes = subprocess.check_output(["git", "-C", str(repo), "remote", "-v"], text=True, stderr=subprocess.STDOUT)
+        branches_raw = subprocess.check_output(["git", "-C", str(repo), "branch", "-a", "--format=%(refname:short)"], text=True, stderr=subprocess.STDOUT)
+        branches = [b.strip() for b in branches_raw.splitlines() if b.strip()]
+        has_upstream = "TheSeifDev/yeralti-icpc" in remotes
+        return {
+            "ok": has_upstream,
+            "upstream_matched": has_upstream,
+            "current_branch": subprocess.check_output(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], text=True).strip(),
+            "branches": branches,
+        }
+    except Exception as e:
+        return {"ok": False, "error": str(e), "branches": []}
+
+@app.route("/api/github-check")
+def api_github_check():
+    fetch = request.args.get("fetch", "0") in ("1", "true", "yes")
+    return jsonify(inspect_github_branches(fetch_remote=fetch))
+
 @app.route("/api/status")
 def status():
     return jsonify({
@@ -507,6 +535,32 @@ def chat_item(cid):
     return jsonify(load_chat(cid))
 
 from zip_validator_f3 import validate_zip_and_reference
+
+
+ALLOWED_UPLOAD_EXTS = {".py", ".cpp", ".c", ".h", ".js", ".html", ".css", ".txt", ".md", ".json", ".pdf", ".png", ".jpg", ".jpeg"}
+
+@app.route("/api/upload-file", methods=["POST"])
+def upload_file_for_ai():
+    if "file" not in request.files:
+        return jsonify({"ok": False, "error": "لم يتم إرسال ملف."}), 400
+    f = request.files["file"]
+    if not f or not f.filename:
+        return jsonify({"ok": False, "error": "اسم الملف غير صالح."}), 400
+    safe_name = secure_filename(f.filename)
+    ext = Path(safe_name).suffix.lower()
+    if ext not in ALLOWED_UPLOAD_EXTS:
+        return jsonify({"ok": False, "error": f"امتداد {ext} غير مسموح."}), 400
+    upload_dir = Path("uploads").resolve()
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    dest = (upload_dir / f"{uuid.uuid4().hex[:8]}_{safe_name}").resolve()
+    if os.path.commonpath([str(upload_dir), str(dest)]) != str(upload_dir):
+        return jsonify({"ok": False, "error": "مسار غير مسموح."}), 400
+    f.save(str(dest))
+    size_kb = round(dest.stat().st_size / 1024, 2)
+    preview = ""
+    if ext in {".py", ".cpp", ".c", ".h", ".js", ".html", ".css", ".txt", ".md", ".json"}:
+        preview = dest.read_text(encoding="utf-8", errors="replace")[:4000]
+    return jsonify({"ok": True, "filename": dest.name, "size_kb": size_kb, "preview": preview})
 
 @app.route("/api/upload-zip", methods=["POST"])
 @require_auth
