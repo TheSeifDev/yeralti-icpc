@@ -1,7 +1,7 @@
 import { LEASE_MS, MAX_ATTEMPTS } from "@/config";
 import { getSql } from "@/server/db/client";
 import { notifySubmissionChanged } from "@/server/judge/submission-events";
-import type { Language, Status, SubmissionKind, Verdict } from "@/shared/schemas";
+import type { Language, SubmissionKind, Verdict } from "@/shared/schemas";
 
 export interface ClaimedSubmission {
   id: string;
