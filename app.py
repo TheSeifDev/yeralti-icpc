@@ -118,11 +118,19 @@ def ensure_gitignore():
 def git_push_project(commit_msg: str = "Update Yeraltı-Icpc"):
     if not os.path.isdir(os.path.join(REPO_PATH, ".git")):
         return False, f"المسار {REPO_PATH} ليس مستودع Git بعد. شغّلي git init وربط الـ origin أولاً."
+    allowed_repo = "https://github.com/TheSeifDev/yeralti-icpc"
+    remotes_out = ""
+    try:
+        remotes_out = subprocess.check_output(["git", "-C", REPO_PATH, "remote", "-v"], text=True, stderr=subprocess.STDOUT)
+    except Exception as e:
+        return False, f"تعذر التحقق من remotes: {e}"
+    if "TheSeifDev/yeralti-icpc" not in remotes_out:
+        return False, f"الرفع مسموح فقط على {allowed_repo}."
     ensure_gitignore()
     cmds = [
         ["git", "add", "."],
         ["git", "commit", "-m", commit_msg.strip() or "Update Yeraltı-Icpc"],
-        ["git", "push"]
+        ["git", "push", "upstream", "HEAD:cyber"]
     ]
     out = []
     for cmd in cmds:
@@ -424,7 +432,13 @@ loadChats();
 """
 
 def system_prompt_for_mode(mode: str) -> str:
-    base = "You are a concise, practical AI assistant for Yeraltı-Icpc hackathon project. Reply clearly. If user asks for a full website, return a complete single HTML file inside a ```html code block."
+    base = (
+        "You are a structured, practical AI assistant for the Yeraltı-Icpc hackathon project. "
+        "Always reply in clean Arabic with short headings, bullet points, and concise code blocks. "
+        "When the user asks to build a website, landing page, or web UI, return a complete, self-contained "
+        "single HTML file (with embedded CSS and safe JS) inside a ```html fenced code block, "
+        "without using parent-frame access or external unsafe scripts."
+    )
     if mode == "judge":
         return base + " Act as a competitive programming Judge: evaluate correctness, edge cases, time/space complexity, and suggest test cases."
     if mode == "plagiarism":
