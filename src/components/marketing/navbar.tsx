@@ -54,7 +54,7 @@ export function Navbar() {
       if (hero) {
         const rect = hero.getBoundingClientRect();
         const offset = navY - rect.top;
-        if (offset >= 0 && offset < rect.height * 0.8) dark = true;
+        if (offset >= 0 && offset < rect.height * 0.9) dark = true;
       }
       if (!dark) {
         for (const panel of document.querySelectorAll<HTMLElement>(
@@ -193,8 +193,8 @@ export function Navbar() {
                 buttonVariants({ variant: "ghost" }),
                 "group h-10 rounded-full px-4 text-[13px] font-semibold transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-current",
                 onDark
-                  ? "bg-white text-ink shadow-[0_10px_30px_-14px_rgb(255_255_255/0.8)] hover:bg-lavender"
-                  : "bg-ink text-white shadow-[0_14px_36px_-18px_rgb(11_16_51/0.6)] hover:bg-indigo",
+                  ? "bg-white text-ink shadow-[0_10px_30px_-14px_rgb(255_255_255/0.8)] hover:bg-lavender hover:text-ink"
+                  : "bg-ink text-white shadow-[0_14px_36px_-18px_rgb(11_16_51/0.6)] hover:bg-indigo hover:text-white",
               )}
             >
               {nav.cta.label}
@@ -286,7 +286,7 @@ export function Navbar() {
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       buttonVariants({ variant: "ghost" }),
-                      "h-12 w-full rounded-full bg-white text-sm font-semibold text-ink hover:bg-lavender focus-visible:ring-white/70",
+                      "h-12 w-full rounded-full bg-white text-sm font-semibold text-ink hover:bg-lavender hover:text-ink focus-visible:ring-white/70",
                     )}
                   >
                     {nav.cta.label}

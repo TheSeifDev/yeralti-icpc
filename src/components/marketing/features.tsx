@@ -185,7 +185,7 @@ export function Features() {
         >
           <Card
             data-reveal-item
-            className="bento-aurora-dark relative gap-0 overflow-hidden rounded-[2rem] border border-white/10 bg-transparent py-0 text-white ring-0 shadow-[0_40px_100px_-50px_var(--indigo)] transition-transform duration-300 hover:-translate-y-1 md:col-span-2 lg:col-span-7"
+            className="bento-aurora-dark relative gap-0 overflow-hidden rounded-[2rem] border border-white/10 bg-transparent py-0 text-white ring-0 shadow-[0_40px_100px_-50px_var(--indigo)] transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_46px_110px_-48px_var(--indigo)] md:col-span-2 lg:col-span-7"
           >
             <div
               aria-hidden="true"
@@ -212,7 +212,7 @@ export function Features() {
           <Card
             id={features.items[1].anchor}
             data-reveal-item
-            className="relative scroll-mt-28 gap-0 overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 py-0 text-ink ring-0 shadow-[0_30px_80px_-55px_var(--indigo)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1 md:col-span-1 lg:col-span-5"
+            className="relative scroll-mt-28 gap-0 overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 py-0 text-ink ring-0 shadow-[0_30px_80px_-55px_var(--indigo)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white/80 hover:shadow-[0_38px_90px_-50px_var(--indigo)] md:col-span-1 lg:col-span-5"
           >
             <CardHeader className="flex-col gap-4 p-6 pb-0 sm:p-8 sm:pb-0">
               <span className="flex size-11 items-center justify-center rounded-2xl border border-indigo/15 bg-indigo/8 text-indigo">
@@ -234,7 +234,7 @@ export function Features() {
 
           <Card
             data-reveal-item
-            className="relative gap-0 overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 py-0 text-ink ring-0 shadow-[0_30px_80px_-55px_var(--indigo)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1 md:col-span-1 lg:col-span-5"
+            className="relative gap-0 overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 py-0 text-ink ring-0 shadow-[0_30px_80px_-55px_var(--indigo)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white/80 hover:shadow-[0_38px_90px_-50px_var(--indigo)] md:col-span-1 lg:col-span-5"
           >
             <CardHeader className="flex-col gap-4 p-6 pb-0 sm:p-8 sm:pb-0">
               <span className="flex size-11 items-center justify-center rounded-2xl border border-indigo/15 bg-indigo/8 text-indigo">
@@ -256,7 +256,7 @@ export function Features() {
 
           <Card
             data-reveal-item
-            className="bento-aurora-violet relative gap-0 overflow-hidden rounded-[2rem] border border-white/15 bg-transparent py-0 text-white ring-0 shadow-[0_40px_100px_-50px_var(--violet)] transition-transform duration-300 hover:-translate-y-1 md:col-span-2 lg:col-span-7"
+            className="bento-aurora-violet relative gap-0 overflow-hidden rounded-[2rem] border border-white/15 bg-transparent py-0 text-white ring-0 shadow-[0_40px_100px_-50px_var(--violet)] transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:shadow-[0_46px_110px_-46px_var(--violet)] md:col-span-2 lg:col-span-7"
           >
             <div
               aria-hidden="true"

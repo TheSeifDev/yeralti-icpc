@@ -59,7 +59,7 @@ export function PlatformStats() {
             <div
               key={stat.caption}
               data-reveal-item
-              className={`group relative flex flex-col gap-4 p-6 transition-colors duration-300 hover:bg-white/55 sm:p-8 ${cellBorders[index]}`}
+              className={`group relative flex flex-col gap-4 p-6 transition-colors duration-300 hover:bg-white/80 sm:p-8 ${cellBorders[index]}`}
             >
               <div className="flex items-center justify-between">
                 <span className="flex size-11 items-center justify-center rounded-2xl border border-indigo/15 bg-indigo/8 text-indigo transition-colors duration-300 group-hover:border-indigo/25 group-hover:bg-indigo/12">
