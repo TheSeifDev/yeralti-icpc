@@ -12,22 +12,34 @@ export function FinalCta() {
     >
       <div
         aria-hidden="true"
+        className="grid-lines-dark pointer-events-none absolute inset-0 opacity-25"
+      />
+      <div
+        aria-hidden="true"
         className="cta-glow-wave pointer-events-none absolute inset-x-0 bottom-0 h-72"
       />
-      <Reveal className="relative mx-auto max-w-3xl">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+      >
+        <span className="block size-[34rem] rounded-full border border-white/10 sm:size-[48rem]" />
+        <span className="absolute top-1/2 left-1/2 block size-[24rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 sm:size-[34rem]" />
+      </div>
+
+      <Reveal className="relative mx-auto max-w-4xl">
         <h2
           id="final-cta-heading"
-          className="text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white sm:text-4xl lg:text-6xl"
+          className="text-4xl leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white sm:text-6xl lg:text-7xl"
         >
           {finalCta.title}{" "}
           <span className="text-accent-light italic">
             {finalCta.titleAccent}
           </span>
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty text-white/90 sm:text-lg">
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-pretty text-white/85 sm:text-lg">
           {finalCta.subtitle}
         </p>
-        <CtaButtons className="mt-9" />
+        <CtaButtons tone="final" className="mt-10" />
       </Reveal>
     </section>
   );
