@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { content } from "./content";
 
-export function CtaButtons({ className }: { className?: string }) {
-  const { primaryCta, secondaryCta } = content.hero;
+export function CtaButtons({
+  className,
+  tone = "hero",
+}: {
+  className?: string;
+  tone?: "hero" | "final";
+}) {
+  const { primaryCta, secondaryCta } =
+    tone === "final" ? content.finalCta : content.hero;
 
   return (
     <div
@@ -19,7 +26,10 @@ export function CtaButtons({ className }: { className?: string }) {
         prefetch={false}
         className={cn(
           buttonVariants({ variant: "ghost" }),
-          "group/cta relative isolate h-12 w-full justify-center gap-2 rounded-full border-0 bg-brand-gradient px-6 text-base font-medium text-white transition-transform duration-200 after:absolute after:inset-0 after:-z-10 after:rounded-full after:bg-brand-gradient after:opacity-60 after:blur-lg after:transition-opacity hover:-translate-y-0.5 hover:after:opacity-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",
+          "group/cta relative isolate h-12 w-full justify-center gap-2 rounded-full px-6 text-base font-medium transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",
+          tone === "hero"
+            ? "border border-white/15 bg-brand-gradient text-white shadow-[0_22px_55px_-22px_var(--violet)] after:absolute after:inset-0 after:-z-10 after:rounded-full after:bg-brand-gradient after:opacity-70 after:blur-lg after:transition-opacity hover:after:opacity-100"
+            : "bg-white text-ink shadow-[0_22px_55px_-20px_rgb(255_255_255/0.6)] hover:bg-lavender",
         )}
       >
         {primaryCta.label}
@@ -32,10 +42,10 @@ export function CtaButtons({ className }: { className?: string }) {
         href={secondaryCta.href}
         className={cn(
           buttonVariants({ variant: "ghost" }),
-          "h-12 w-full justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-base font-medium text-white backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",
+          "h-12 w-full justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-base font-medium text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:w-auto",
         )}
       >
-        <PlayCircle className="size-4" aria-hidden="true" />
+        <ArrowDown className="size-4" aria-hidden="true" />
         {secondaryCta.label}
       </a>
     </div>

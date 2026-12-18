@@ -9,6 +9,7 @@ import { AuroraBackground } from "./aurora-background";
 import { content } from "./content";
 import { CtaButtons } from "./cta-buttons";
 import { FloatingTags } from "./floating-tags";
+import { JudgeConsole } from "./judge-console";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -17,18 +18,63 @@ export function Hero() {
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero-badge", { y: 16, opacity: 0, duration: 0.5 })
-        .from(
+
+      gsap.set(".hero-badge", { y: 16, opacity: 0 });
+      gsap.set(".hero-title-line", { y: 28, opacity: 0 });
+      gsap.set(".hero-subtitle", { y: 16, opacity: 0 });
+      gsap.set(".hero-cta > *", { y: 16, opacity: 0 });
+      gsap.set(".hero-console", { y: 36, opacity: 0 });
+
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .to(".hero-badge", {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          clearProps: "opacity,transform",
+        })
+        .to(
           ".hero-title-line",
-          { y: 24, opacity: 0, duration: 0.6, stagger: 0.12 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            stagger: 0.12,
+            clearProps: "opacity,transform",
+          },
           "-=0.25",
         )
-        .from(".hero-subtitle", { y: 16, opacity: 0, duration: 0.5 }, "-=0.3")
-        .from(
+        .to(
+          ".hero-subtitle",
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            clearProps: "opacity,transform",
+          },
+          "-=0.3",
+        )
+        .to(
           ".hero-cta > *",
-          { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.08,
+            clearProps: "opacity,transform",
+          },
           "-=0.25",
+        )
+        .to(
+          ".hero-console",
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power2.out",
+            clearProps: "opacity,transform",
+          },
+          "-=0.3",
         );
     },
     { scope: ref },
@@ -39,29 +85,33 @@ export function Hero() {
       <AuroraBackground />
       <FloatingTags />
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col px-4 pt-28 sm:px-6 sm:pt-32">
-        <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center pt-10 pb-14 text-center sm:pt-14 sm:pb-20">
           <a
             href={hero.badge.href}
-            className="hero-badge inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pr-4 pl-1.5 text-sm text-white/90 backdrop-blur-md transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+            className="hero-badge inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pr-4 pl-1.5 text-sm text-white/90 shadow-[0_10px_30px_-16px_rgb(255_255_255/0.5)] backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
           >
-            <Badge className="bg-white text-ink">{hero.badge.tag}</Badge>
+            <Badge className="rounded-full bg-white px-2.5 text-ink">
+              {hero.badge.tag}
+            </Badge>
             <span>{hero.badge.label}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
 
-          <h1 className="mt-8 text-[1.85rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white min-[420px]:text-[2.25rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem]">
+          <h1 className="mt-7 text-[1.85rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white min-[420px]:text-[2.25rem] sm:mt-8 sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]">
             <span className="hero-title-line block">{hero.title}</span>
             <span className="hero-title-line text-accent-gradient block italic">
               {hero.titleAccent}
             </span>
           </h1>
 
-          <p className="hero-subtitle mt-6 max-w-[42rem] text-base leading-relaxed text-pretty text-white/90 sm:text-lg">
+          <p className="hero-subtitle mt-6 max-w-[44rem] text-base leading-relaxed text-pretty text-white/80 sm:text-lg">
             {hero.subtitle}
           </p>
 
           <CtaButtons className="hero-cta mt-9" />
         </div>
+
+        <JudgeConsole className="hero-console mb-16 sm:mb-24" />
       </div>
     </section>
   );
