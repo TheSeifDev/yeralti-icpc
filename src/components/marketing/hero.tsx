@@ -122,7 +122,7 @@ export function Hero() {
 
           <h1 className="mt-7 text-[1.85rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white min-[420px]:text-[2.25rem] sm:mt-8 sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]">
             <span className="hero-title-line block">{hero.title}</span>
-            <span className="hero-title-line text-accent-gradient block italic">
+            <span className="hero-title-line block text-white italic">
               {hero.titleAccent}
             </span>
           </h1>
