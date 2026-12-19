@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       teamId: parsed.data.teamId,
       language: parsed.data.language,
       code: parsed.data.sourceCode,
-      actorId: request.headers.get("x-user-id") ?? "api-actor",
+      actorId: "",
       idempotencyKey: request.headers.get("idempotency-key") ?? undefined,
       timeLimitMs: parsed.data.timeLimitMs,
       memoryLimitMb: parsed.data.memoryLimitMb,
