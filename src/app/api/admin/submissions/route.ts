@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AuthError, requireRole, type SessionUser, type UserRole } from "@/server/auth/guards";
+import { AuthError, requireRole, type SessionUser } from "@/server/auth/guards";
 
-function readSession(_request: NextRequest): SessionUser | null {
+function readSession(request: NextRequest): SessionUser | null {
   // Client-controlled identity headers cannot establish an admin session.
+  void request;
   return null;
 }
 

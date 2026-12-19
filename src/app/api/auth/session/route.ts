@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AuthError, requireAuthenticatedUser, type SessionUser } from "@/server/auth/guards";
 
-function readSessionFromRequest(_request: NextRequest): SessionUser | null {
+function readSessionFromRequest(request: NextRequest): SessionUser | null {
   // Client-controlled x-user-* headers are never an authentication source.
   // Wire a signed HttpOnly/database session resolver before enabling this route.
+  void request;
   return null;
 }
 
