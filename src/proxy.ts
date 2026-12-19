@@ -7,16 +7,19 @@ export function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/api/") && MUTATING_METHODS.has(request.method)) {
     const origin = request.headers.get("origin");
+    const referer = request.headers.get("referer");
     const host = request.headers.get("host");
-    if (origin && host) {
-      try {
-        const originHost = new URL(origin).host;
-        if (originHost !== host) {
-          return NextResponse.json({ error: "CSRF_ORIGIN_MISMATCH" }, { status: 403 });
-        }
-      } catch {
-        return NextResponse.json({ error: "INVALID_ORIGIN_HEADER" }, { status: 403 });
+    if (!host || (!origin && !referer)) {
+      return NextResponse.json({ error: "CSRF_ORIGIN_REQUIRED" }, { status: 403 });
+    }
+    try {
+      const source = origin ?? referer;
+      const sourceHost = new URL(source).host;
+      if (sourceHost !== host) {
+        return NextResponse.json({ error: "CSRF_ORIGIN_MISMATCH" }, { status: 403 });
       }
+    } catch {
+      return NextResponse.json({ error: "INVALID_ORIGIN_HEADER" }, { status: 403 });
     }
   }
 
